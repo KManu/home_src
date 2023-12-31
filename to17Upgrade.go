@@ -11,6 +11,8 @@ func main() {
 	// Define the bash commands needed for updating Angular from v13 to v17
 	commands := []string{
 		"ng update @angular/core@14 @angular/cli@14 --force",
+		"ng update @angular/material@12 --force",
+		"ng update @angular/material@13 --force",
 		"ng update @angular/material@14 --force",
 		"ng update @angular/core@15 @angular/cli@15 --force",
 		"ng update @angular/material@15 --force",
