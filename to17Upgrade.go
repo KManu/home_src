@@ -10,8 +10,12 @@ import (
 func main() {
 	// Define the bash commands needed for updating Angular from v13 to v17
 	commands := []string{
-		"ng update @angular/core@14 @angular/cli@14",
-		"ng update @angular/material@14",
+		"ng update @angular/core@14 @angular/cli@14 --force",
+		"ng update @angular/material@14 --force",
+		"ng update @angular/core@15 @angular/cli@15 --force",
+		"ng update @angular/material@15 --force",
+		"ng update @angular/core@16 @angular/cli@16 --force",
+		"ng update @angular/core@17 @angular/cli@17 --force",
 		// Add more commands here as needed based on the migration guide
 	}
 
