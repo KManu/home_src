@@ -26,6 +26,15 @@ func main() {
 			// Handle the error as needed (stop execution, retry, etc.)
 			break
 		}
+		gitcmd := exec.Command("git add . && git commit -m 'Persisting changes from  '")
+		gitcmd.Stdout = os.Stdout
+		gitcmd.Stderr = os.Stderr
+		err := gitcmd.Run()
+		if err != nil {
+			fmt.Printf("Error while running command: %v :: %v\n", gitcmd, err)
+			// Handle the error as needed (stop execution, retry, etc.)
+			break
+		}
 	}
 }
 
