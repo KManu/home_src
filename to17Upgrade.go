@@ -19,21 +19,26 @@ func main() {
 		// Add more commands here as needed based on the migration guide
 	}
 
+	gitCommands := []string{
+		"git add .",
+		"git commit -m 'Persisting upgrade changes'",
+	}
+
 	for _, cmd := range commands {
-		fmt.Printf("Executing command: %s\n", cmd)
+		fmt.Printf("** Executing command: %s\n", cmd)
 		if err := executeCommand(cmd); err != nil {
 			fmt.Printf("Error while running command: %v :: %v\n", cmd, err)
 			// Handle the error as needed (stop execution, retry, etc.)
 			break
 		}
-		gitcmd := exec.Command("git add . && git commit -m 'Persisting changes from  '")
-		gitcmd.Stdout = os.Stdout
-		gitcmd.Stderr = os.Stderr
-		err := gitcmd.Run()
-		if err != nil {
-			fmt.Printf("Error while running command: %v :: %v\n", gitcmd, err)
-			// Handle the error as needed (stop execution, retry, etc.)
-			break
+
+		for _, gitCmd := range gitCommands {
+			fmt.Printf("** Executing git command: %s\n", gitCmd)
+			if err := executeCommand(gitCmd); err != nil {
+				fmt.Printf("Error while running command: %v :: %v\n", gitCmd, err)
+				// Handle the error as needed (stop execution, retry, etc.)
+				break
+			}
 		}
 	}
 }
