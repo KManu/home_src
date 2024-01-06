@@ -1,42 +1,50 @@
-import { MediaMatcher } from '@angular/cdk/layout';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { ConstantsService } from '@core/services/constants.service';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { AsyncPipe, CommonModule } from '@angular/common';
+import { RouterOutlet } from '@angular/router';
+import { AboutComponent } from './about/about.component';
+import { PortfolioComponent } from './portfolio/portfolio.component';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { BreakpointObserver, Breakpoints, MediaMatcher } from '@angular/cdk/layout';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { Observable, map, shareReplay } from 'rxjs';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { MenuComponent } from './menu/menu.component';
 
 @Component({
   selector: 'app-root',
+  standalone: true,
+  imports: [
+    CommonModule, 
+    RouterOutlet, 
+    AboutComponent,
+    PortfolioComponent,
+    MenuComponent,
+    MatToolbarModule,
+    MatButtonModule,
+    MatSidenavModule,
+    MatListModule,
+    MatIconModule,
+    AsyncPipe,
+    FlexLayoutModule
+  ],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit, OnDestroy {
-  title = 'Home.';
+export class AppComponent {
+  title = 'home';
   mobileQuery: MediaQueryList;
+  mobileQueryListener: () => void;
 
-  myStyle: object = {};
-  myParams: object = {};
-  width = 100;
-  height = 100;
-  particlesConfig;
 
-  private mobileQueryListener: () => void;
-
-  constructor(
+  constructor (
     changeDetectorRef: ChangeDetectorRef,
     media: MediaMatcher,
-    private constantsService: ConstantsService) {
-
+  ) {
     this.mobileQuery = media.matchMedia('(max-width: 600px)');
     this.mobileQueryListener = () => changeDetectorRef.detectChanges();
-    /*  TODO: Change breakpoint detection method to use CDKs Breakpoint observers and breakpointstate
-    ref: https://alligator.io/angular/breakpoints-angular-cdk/
-    */
     this.mobileQuery.addListener(this.mobileQueryListener);
-
   }
-
-  ngOnInit() {
-    this.particlesConfig = this.constantsService.defaultParticlesConfig;
-  }
-
-  ngOnDestroy() { }
-
 }

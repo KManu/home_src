@@ -2,11 +2,11 @@
 <div id='stars2'></div>
 <div id='stars3'></div>
 <div id="main-content">
-  <mat-sidenav-container fxFlex fxFlexAlign="center">
+  <mat-sidenav-container fxFlex fxFlexAlign="center" hasBackdrop="false">
 
-    <mat-sidenav class="transluscentBack" #snav [mode]="mobileQuery.matches ? 'over' : 'side'"
+    <mat-sidenav class="transluscentBack" #snav mode="over"
       [fixedInViewport]="mobileQuery.matches" [ngStyle]="{'width': '66vw'}" [ngStyle.gt-xs]="{'width': '30vw'}" opened>
-      <app-menu></app-menu>
+      <nav-content></nav-content>
     </mat-sidenav>
 
     <mat-sidenav-content>

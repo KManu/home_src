@@ -1,0 +1,55 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import url('https://fonts.googleapis.com/css?family=Open+Sans:400,400i|Quicksand:400,600,700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+    font-family: 'Quicksand', sans-serif;
+}
+
+html,
+body,
+.fillParent {
+    font-family: 'Quicksand', 'Open Sans';
+}
+
+body {
+    margin: 0;
+    background-color: #102027;
+}
+
+p,
+span {
+    color: whitesmoke;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+
+.transluscentBack,
+.mat-drawer {
+    background: rgba(#37464f, 0.3);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 40px rgba(8, 7, 16, 0.6);
+}
+
+mat-divider {
+    border-top-color: white !important;
+  }
