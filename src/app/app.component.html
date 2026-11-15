@@ -1,25 +1,40 @@
-<div id='stars'></div>
-<div id='stars2'></div>
-<div id='stars3'></div>
-<div id="main-content">
-  <mat-sidenav-container fxFlex fxFlexAlign="center" hasBackdrop="false">
+<div class="app-backdrop" aria-hidden="true"></div>
 
-    <mat-sidenav class="transluscentBack" #snav mode="over"
-      [fixedInViewport]="mobileQuery.matches" [ngStyle]="{'width': '66vw'}" [ngStyle.gt-xs]="{'width': '30vw'}" opened>
-      <nav-content></nav-content>
-    </mat-sidenav>
+<div id="stars" aria-hidden="true"></div>
+<div id="stars2" aria-hidden="true"></div>
+<div id="stars3" aria-hidden="true"></div>
 
-    <mat-sidenav-content>
+<a class="skip-link" href="#main">Skip to content</a>
 
-      <div fxLayout="row" fxLayoutAlign="start center" >
-        
-        <button aria-label="Menu toggle button"  (click)="snav.toggle()" id="menuButton" mat-button>
-          <span class="pl2" fxHide={{snav.opened}}>Menu</span>
-          <mat-icon> {{snav.opened === true ? "chevron_left" : "chevron_right"}}  </mat-icon>
-        </button>
-      </div>
-      <router-outlet></router-outlet>
-    </mat-sidenav-content>
+<mat-sidenav-container class="app-shell" [hasBackdrop]="isMobile()">
+  <mat-sidenav
+    #snav
+    id="snav"
+    class="app-sidenav"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="drawerOpened()"
+    (openedChange)="onDrawerOpenedChange($event)"
+  >
+    <nav-content />
+  </mat-sidenav>
 
-  </mat-sidenav-container>
-</div>
+  <mat-sidenav-content #sidenavContent class="app-content">
+    <header class="app-toolbar">
+      <button
+        type="button"
+        class="menu-toggle"
+        (click)="snav.toggle()"
+        aria-controls="snav"
+        [attr.aria-expanded]="drawerOpened()"
+        [attr.aria-label]="drawerOpened() ? 'Close navigation menu' : 'Open navigation menu'"
+      >
+        <mat-icon aria-hidden="true">{{ drawerOpened() ? 'chevron_left' : 'chevron_right' }}</mat-icon>
+        <span class="menu-toggle__label">Menu</span>
+      </button>
+    </header>
+
+    <main id="main" class="app-main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

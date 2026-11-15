@@ -1,38 +1,134 @@
-mat-sidenav-container{
-  min-height: 100vh;
-  height: fit-content;
+:host {
+  display: block;
 }
 
-mat-sidenav{
-  
-  color: whitesmoke;
-  background-color: transparent;
-  width: 30vw;
-  overflow-y: hidden;
-  transform: none;
-  min-height: 100vh;
-  height: fit-content;
+/* Page gradient lives inside the shell (not only on <body>) so the panes'
+   backdrop-filter can sample it: app-root's `isolation: isolate` makes this the
+   backdrop root for every pane, which is exactly what frosted glass needs. */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--color-bg);
+  background-image: radial-gradient(
+    ellipse at bottom,
+    var(--color-bg-glow) 0%,
+    var(--color-bg-deep) 100%
+  );
 }
 
-
-.mat-drawer{
-  color: whitesmoke;
-  background-color: transparent;
-}
-
-
-.mat-drawer-side{
-  border: none;
-}
-
-.mat-drawer-container{
-  background-color: transparent;
-}
-
-mat-icon{
-  color: white;
-}
-
-#main-content{
+/* The drawer container fills the shell; it must never scroll itself. */
+.app-shell {
   position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+}
+
+/* Sidebar: glass pane that owns its own vertical scroll. */
+.app-sidenav {
+  width: var(--sidebar-width);
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  background-image: linear-gradient(
+    145deg,
+    var(--glass-sheen-start) 0%,
+    var(--glass-sheen-end) 100%
+  );
+  border: 0;
+  box-shadow:
+    var(--shadow-pane),
+    inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane));
+  -webkit-backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane));
+}
+
+.app-sidenav.mat-drawer-side {
+  border-right: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+@media (max-width: 959px) {
+  .app-sidenav {
+    width: var(--sidebar-width-mobile);
+  }
+}
+
+/* Single content scroll pane: sticky toolbar plus routed pages. Horizontal
+   overflow is never expected (pages are fluid), so hide it rather than letting
+   Material's default `overflow: auto` grow a stray horizontal scrollbar. */
+.app-content {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--header-height);
+  padding-inline: var(--gutter);
+  background: var(--color-chrome);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane));
+  -webkit-backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane));
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.menu-toggle:hover {
+  background: var(--color-surface-strong);
+  border-color: var(--color-border-strong);
+}
+
+.menu-toggle mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+@media (max-width: 959px) {
+  /* Icon-only on mobile; the button's aria-label provides the name. */
+  .menu-toggle__label {
+    display: none;
+  }
+}
+
+.app-main {
+  min-height: calc(100% - var(--header-height));
+}
+
+/* The skip link focuses <main> programmatically; no ring around the page. */
+.app-main:focus {
+  outline: none;
 }

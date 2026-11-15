@@ -1,54 +1,51 @@
-<div id="menuWrapper" class="overflow-hidden">
+<nav class="sidebar" aria-label="Site navigation">
+  <div class="sidebar__bio">
+    <p class="sidebar__greeting">Hi.</p>
+    <p class="sidebar__name">I'm Kwabena Manu.</p>
+    <p class="sidebar__tagline">This is my website.</p>
+  </div>
 
-    <div id="menuContent">
-        <div id="bio" class="text-center pb-4">
-            <h1>Hi.</h1>
-            <h2>I'm Kwabena Manu.</h2>
-            <p>This is my website.</p>
-        </div>
-        <mat-divider></mat-divider>
-        <div id="menuLinks">
-            <div class="pt-8">
-                <a routerLink="/about" routerLinkActive="router-link-active" mat-button class="w-full">
-                    <span class="flex flex-row items-center justify-items-stretch">
-                        About
-                    </span>
-                    
-                </a>
-            </div>
-            <div class="pb-8">
-                <a class="fit" routerLink="/portfolio" routerLinkActive="router-link-active" mat-button class="w-full">
-                    <span class="flex flex-row items-center justify-items-stretch">
-                        Portfolio
-                    </span>
-                    
-                </a>
-            </div>
+  <mat-divider />
 
-            <mat-divider></mat-divider>
-            
-            <div class="pt-8">
-                <a mat-button rel="noreferrer" target="_blank" href="https://www.linkedin.com/in/kwabena-manu/" class="w-full">
-                    <span class="flex flex-row items-center justify-items-stretch">
-                        LinkedIn
-                    </span>
-                   
-                </a>
-            </div>
-            <div class="pb-8">
-                <a mat-button rel="noreferrer" target="_blank" href="https://github.com/KManu" class="w-full">
-                    <span class="flex flex-row items-center justify-evenly">
-                        Github
-                    </span>
-                   
-                </a>
-                
-            </div>
+  <div class="sidebar__section">
+    <a
+      class="nav-link"
+      routerLink="/about"
+      routerLinkActive="nav-link--active"
+      [ariaCurrentWhenActive]="'page'"
+    >About</a>
+    <a
+      class="nav-link"
+      routerLink="/portfolio"
+      routerLinkActive="nav-link--active"
+      [ariaCurrentWhenActive]="'page'"
+    >Portfolio</a>
+  </div>
 
-        </div>
-    </div>
-    <div id="footerRoot">
-        <a rel="noreferrer" href="https://motherfuckingwebsite.com" target="_blank" mat-button> 🖖🏿 </a>
-    </div>
-    
-</div>
+  <mat-divider />
+
+  <div class="sidebar__section">
+    <a
+      class="nav-link"
+      href="https://www.linkedin.com/in/kwabena-manu/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >LinkedIn<span class="nav-link__external-mark" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a
+      class="nav-link"
+      href="https://github.com/KManu"
+      target="_blank"
+      rel="noopener noreferrer"
+    >GitHub<span class="nav-link__external-mark" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+  </div>
+
+  <div class="sidebar__footer">
+    <a
+      class="sidebar__easter-egg"
+      href="https://motherfuckingwebsite.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="A little easter egg (opens in a new tab)"
+    >&#128406;&#127999;</a>
+  </div>
+</nav>
