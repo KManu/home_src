@@ -66,31 +66,32 @@ npm run build -- --configuration development
 
 ## Background and performance
 
-The background is four cheap, compositor-only layers behind the app shell. There
-is no render loop and no JavaScript cost after bootstrap:
+One NASA/Webb photograph is drawn per visit from
+`src/app/background/gallery.config.ts` (a curated pool of ten, `pickBackdrop()`),
+then fixed for the session. Behind the shell there is no render loop and no
+JavaScript after that single choice:
 
-1. the restored CSS starfield (`src/starfield.css`) - three box-shadow star
-   layers drifting at 50s/100s/150s;
-2. a baked nebula still (`src/assets/space/nebula.webp`, plus a portrait crop
-   for mobile) drifting 180s on `transform`;
-3. a black hole built from two baked textures - shadow/photon ring plus a
-   rotating accretion disc at 64s with faster hot-spot sweeps, and a pulsing
-   halo;
-4. two shooting-star streaks, `translate3d` only.
+1. the photograph - `<picture>` picks a 16:9 wide crop or a 9:16 tall crop,
+   `object-fit: cover` keeps the aspect ratio, and a navy `.scene-scrim` wash
+   keeps copy readable;
+2. the restored CSS starfield (`src/starfield.css`) - three box-shadow star
+   layers drifting at 50s/100s/150s.
 
-`prefers-reduced-motion: reduce` freezes all of it to a single still frame.
-The deep-navy radial gradient behind it is a CSS gradient on `.app-backdrop`
-(with a `<body>` fallback for the pre-bootstrap frame). `AppComponent` also
-stamps a `data-daypart` attribute (dawn/day/dusk/night) once at startup so the
-gradient and nebula exposure shift with the visitor's local hour.
+The deep-navy radial gradient on `.app-backdrop` is the pre-bootstrap and
+fallback frame (with a `<body>` fallback too). `AppComponent` stamps a
+`data-daypart` attribute (dawn/day/dusk/night) once at startup so the scrim wash
+and fallback gradient shift with the visitor's local hour; text tokens never
+move.
 
 Route changes use the View Transitions API (`withViewTransitions()` in
-`src/app/app.config.ts`): page content cross-fades while the scene and toolbar
-stay fixed; reduced motion swaps instantly.
+`src/app/app.config.ts`): page content cross-fades while the backdrop and
+toolbar stay fixed; reduced motion swaps instantly.
 
-The textures were baked from one-off WebGL shaders and are committed as assets
-(~500 KB total). Do not replace them with a live shader or canvas - see the
-measurements and rationale in [DESIGN.md](DESIGN.md).
+The gallery lives in `src/assets/space/gallery` (~3.5 MB committed, one pair
+loaded per visit, roughly 60-590 KB wide / 30-330 KB tall). Images are
+NASA/ESA/CSA Webb frames, with Chandra data where credited; check NASA's media
+usage policy before re-publishing. To change the pool edit `BACKDROPS` and keep
+the wide/tall crop convention - see [DESIGN.md](DESIGN.md), "Photo backdrop".
 
 ## Tests
 

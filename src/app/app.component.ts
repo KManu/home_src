@@ -5,6 +5,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuComponent } from './menu/menu.component';
+import { BackdropImage, pickBackdrop } from './background/gallery.config';
 
 /** Single source of truth for the desktop/mobile shell split. */
 const MOBILE_BREAKPOINT = '(max-width: 959px)';
@@ -27,6 +28,9 @@ export class AppComponent {
 
   readonly isMobile = signal(false);
   readonly drawerOpened = signal(false);
+
+  /** Chosen once per visit, then fixed for the whole session. */
+  readonly backdrop: BackdropImage = pickBackdrop();
 
   constructor() {
     this.setDayPart();

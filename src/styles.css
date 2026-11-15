@@ -25,7 +25,8 @@
   --glass-highlight: rgba(255, 255, 255, 0.18);
   --glass-base: rgba(7, 16, 23, 0.60);
   --glass-opaque: rgba(17, 31, 38, 0.94);
-  --nebula-opacity: 0.95;
+  /* Wash layered over the random backdrop photo; daypart retints it. */
+  --scene-wash: rgba(9, 18, 26, 0.32);
   --color-text: #f5f7fa;
   --color-text-muted: rgba(245, 247, 250, 0.80);
   --color-text-faint: rgba(245, 247, 250, 0.60);
@@ -189,9 +190,9 @@
   }
 
   /* Glass pane: the single surface recipe every panel is built from. A dark
-     tint keeps copy readable over the bright parts of the space backdrop, then
-     a fine white frost and sheen sit on top so the nebula still shows through
-     and backdrop-filter does the blurring. */
+     tint keeps copy readable over the bright parts of the backdrop photograph,
+     then a fine white frost and sheen sit on top so the image still shows
+     through and backdrop-filter does the blurring. */
   .pane {
     min-width: 0;
     color: var(--color-text);
@@ -352,24 +353,24 @@ mat-divider {
 }
 
 /* Time of day: AppComponent stamps <html data-daypart="..."> once at bootstrap.
-   Only the backdrop palette and nebula exposure change - text tokens stay put
-   so contrast is unaffected. */
+   Only the fallback gradient and the backdrop wash change - text tokens stay
+   put so contrast is unaffected. */
 :root[data-daypart='dawn'] {
   --color-bg-glow: #2a2338;
   --color-bg-deep: #0b0a12;
-  --nebula-opacity: 0.9;
+  --scene-wash: rgba(34, 20, 46, 0.30);
 }
 
 :root[data-daypart='day'] {
   --color-bg-glow: #24343e;
   --color-bg-deep: #0a1015;
-  --nebula-opacity: 0.78;
+  --scene-wash: rgba(10, 28, 36, 0.26);
 }
 
 :root[data-daypart='dusk'] {
   --color-bg-glow: #2c2438;
   --color-bg-deep: #0b0912;
-  --nebula-opacity: 0.95;
+  --scene-wash: rgba(38, 18, 38, 0.34);
 }
 
 /* Route transitions: Angular's withViewTransitions() starts a cross-fade per

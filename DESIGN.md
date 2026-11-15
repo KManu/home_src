@@ -43,7 +43,7 @@ All tokens live on `:root` in `src/styles.css`.
 | `--glass-highlight` | `rgba(255, 255, 255, 0.18)` | Panes: 1px inner top edge |
 | `--glass-base` | `rgba(7, 16, 23, 0.60)` | Panes: dark base tint under the frost |
 | `--glass-opaque` | `rgba(17, 31, 38, 0.94)` | `@supports` fallback fill |
-| `--nebula-opacity` | `0.95` | Exposure of the baked nebula layer |
+| `--scene-wash` | `rgba(9, 18, 26, 0.32)` | Wash over the backdrop photo; retinted by daypart |
 | `--color-text` | `#f5f7fa` | Body copy |
 | `--color-text-muted` | `rgba(245, 247, 250, 0.80)` | Secondary copy |
 | `--color-text-faint` | `rgba(245, 247, 250, 0.60)` | Metadata, external marks |
@@ -140,10 +140,9 @@ for fonts.
 +----------------------------------------------------------+
 | app-root (100dvh, overflow hidden, isolation isolate)    |
 |                                                          |
-|  .app-backdrop (fixed, z 0, radial gradient + space scene) |
-|    .space-nebula (baked still, slow drift)                |
-|    .black-hole (baked shadow + rotating disc, top right)   |
-|    .shooting-star x2 (transform-only streaks)              |
+|  .app-backdrop (fixed, z 0, radial gradient + photo)       |
+|    .scene-photo (random still, wide or tall crop)          |
+|    .scene-scrim (navy wash + vignette)                     |
 |  #stars / #stars2 / #stars3  (fixed, z 0, pointer none)  |
 |                                                          |
 |  mat-sidenav-container (100%, transparent, z 1)          |
@@ -241,8 +240,9 @@ One recipe, defined once on `.pane` in `src/styles.css` and reused by the
 sidebar and toolbar:
 
 - tint: a dark base wash `--glass-base` (this is what keeps copy readable over
-  the bright accretion disc), then `--color-surface` plus a `145deg` sheen from
-  `--glass-sheen-start` to `--glass-sheen-end`;
+  the bright parts of whichever backdrop photograph was drawn), then
+  `--color-surface` plus a `145deg` sheen from `--glass-sheen-start` to
+  `--glass-sheen-end`;
 - frosting: `backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane))`;
 - edges: 1px `--color-border`, 1px inner top highlight `--glass-highlight`;
 - depth: `--shadow-pane` and `--radius-pane`.
@@ -308,13 +308,13 @@ height measuring.
   inside the `<h3>`, with `aria-expanded` and `aria-controls`; the pool is
   `inert` while closed so the description, chips and link cannot be tabbed to,
   and it stays in the DOM so content remains searchable.
-- Reduced motion: starfield animations are switched off, the space scene freezes
-  to its baked still frame, view transitions are disabled, and all transitions
-  are reduced via `prefers-reduced-motion: reduce`.
+- Reduced motion: starfield animations are switched off, the backdrop photo is
+  already a still, view transitions are disabled, and all transitions are
+  reduced via `prefers-reduced-motion: reduce`.
 - Colour is never the only signal (active nav also has an inset bar and
   `aria-current`).
-- Images need `alt`; decorative layers (starfield, nebula, black hole, shooting
-  stars) are `aria-hidden`.
+- Images need `alt`; decorative layers (starfield, backdrop photo and its scrim)
+  are `aria-hidden`.
 
 ## Starfield
 
@@ -337,41 +337,41 @@ Layering: `.app-backdrop` (z-index 0, the CSS gradient), then the stars
 backdrop root the panes frost); the drawer container sits at z-index 1; the
 sticky toolbar at z-index 30.
 
-## Space backdrop
+## Photo backdrop
 
-The stage behind the glass is a small composited scene, not a render loop. Every
-frame cost is a GPU transform on a texture that was baked once; nothing is drawn
-per frame in JS.
+Each visit paints one photograph from `src/app/background/gallery.config.ts`
+(`BACKDROPS`, a curated pool of ten, drawn once by `pickBackdrop()`). The choice
+is fixed for the session: no carousel, no rotation timer, no layout shift - a
+single decoded still behind the shell.
 
-- **Nebula** - `/assets/space/nebula.webp` (2048x1152, 72 KB) and
-  `/assets/space/nebula-mobile.webp` (1200x1560, 43 KB) swapped at the 960px
-  breakpoint. It drifts with `nebula-drift`: a 180s alternating
-  `translate3d` + `scale` on the compositor. It was baked from a raymarched
-  WebGL shader; the shader is build-time tooling, not shipped code.
-- **Black hole** - two baked layers so it reads as a tilted disc:
-  `/assets/space/black-hole.webp` (shadow + photon ring, 39 KB) and
-  `/assets/space/accretion-disc.webp` (346 KB). The disc sits in a plane
-  rotated `-13deg` and squashed (`scaleY(0.38)`); the back half is drawn behind
-  the shadow, the front half is clipped to the lower half and drawn on top.
-  The disc spins with `bh-spin` (64s linear) and two conic "hot spot" sweeps
-  run at 19s and 11s. A `bh-pulse` glow breathes at 9s. Motion is obvious at a
-  glance, which was the brief.
-- **Shooting stars** - two 2px gradient streaks, `translate3d` only, 9.5s and
-  13s loops with long invisible gaps.
-- **Time of day** - `AppComponent.setDayPart()` stamps
-  `<html data-daypart="dawn|day|dusk|night">` once; CSS overrides
-  `--color-bg-glow`, `--color-bg-deep` and `--nebula-opacity` for dawn/day/dusk.
-  Text tokens are untouched, so contrast never changes with the hour.
-- **Reduced motion** - the global reduced-motion rule clamps every animation to
-  a single 0.01ms iteration, so the scene becomes a still frame; the layout and
-  glass are unchanged. Verify with `prefers-reduced-motion: reduce` before
-  touching timings - headless browsers report `reduce` by default.
-
-Composition rules: the black hole lives top-right on desktop (cropped by the
-viewport edge so it never becomes a background poster) and top-right on mobile at
-reduced exposure; it may sit behind panes but never behind body copy without the
-`--glass-base` tint in place. Assets total ~500 KB, lazy in effect because they
-are only referenced by the shell's CSS.
+- **Crops** - every frame ships two pre-cropped WebP files: `-wide` (16:9, up to
+  2560px) and `-tall` (9:16, up to 1080px). The `<picture>` element swaps them at
+  `(max-aspect-ratio: 1/1)`, so portrait and landscape viewports each get a crop
+  made for their shape. `object-fit: cover` plus a per-image `object-position`
+  (the `position` field) means the frame is never stretched and the runtime crop
+  stays centred on the subject at unusual ratios.
+- **Curation** - the pool is chosen for darkness and internal contrast, then
+  dimmed at bake time where a frame was still too bright (brightness 0.80-0.90),
+  so the `--glass-base` pane tint and the AA text tokens hold over the lightest
+  pixel of the brightest frame. Do not raise an image's brightness without
+  re-measuring pane contrast.
+- **Scrim** - `.scene-scrim` layers a vertical navy wash (0.82 → 0.42 → 0.55 →
+  0.86 alpha) plus `--scene-wash` over the photo. Only the wash is retinted by
+  daypart; text tokens never move.
+- **Layering** - `.scene-photo` and `.scene-scrim` are children of
+  `.app-backdrop` (fixed, z 0, `aria-hidden`); `#stars*` sit above them and
+  `mat-sidenav-container` above that (z 1). The radial gradient on
+  `.app-backdrop` is the pre-bootstrap and `@supports` fallback.
+- **Assets** - `src/assets/space/gallery/<id>-{wide,tall}.webp`, ~3.5 MB in the
+  repo; a visit loads exactly one pair (`<picture>` selects one file, roughly
+  60-590 KB wide / 30-330 KB tall).
+- **Credits** - NASA/ESA/CSA James Webb Space Telescope, with Chandra data where
+  credited; each entry carries a `credit` field. Check NASA's media usage policy
+  before re-publishing.
+- **Reduced motion** - the photo is already a still; the global rule still clamps
+  the starfield and UI transitions.
+- **Changing the pool** - edit `BACKDROPS`, keep the filename convention and both
+  crops so the `<picture>` contract holds, and re-run the contrast check.
 
 ## Page transitions
 
@@ -428,8 +428,9 @@ re-theme Material component-by-component; extend tokens first.
 - `src/index.html` - document metadata, fonts, no Roboto.
 - `src/styles.css` - tokens, base, primitives, Material overrides.
 - `src/starfield.css` - restored star layers and `animStar` keyframes.
-- `src/assets/space/*.webp` - baked nebula, accretion disc and black hole
-  textures (generated by local tooling, committed as assets).
+- `src/assets/space/gallery/*.webp` - pre-cropped backdrop photographs
+  (`-wide` 16:9 and `-tall` 9:16), committed as assets.
+- `src/app/background/gallery.config.ts` - the backdrop pool and `pickBackdrop()`.
 - `src/app/app.component.*` - shell: drawer, sticky toolbar, main landmark,
   space scene markup + scene motion, day part stamp.
 - `src/app/app.config.ts` - router providers incl. `withViewTransitions()`.
