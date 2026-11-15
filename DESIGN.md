@@ -280,9 +280,12 @@ height measuring.
   class="project-card__trigger">` (title + chevron), then the panel with
   `role="region"`, `aria-labelledby` pointing at the trigger.
 - Motion: the panel is a CSS grid whose `grid-template-rows` animates `0fr` to
-  `1fr` over 300ms (`cubic-bezier(.4,0,.2,1)`) with a 220ms opacity fade; the
-  chevron rotates 180deg over 240ms. Reduced motion collapses these to ~0ms via
-  the global rule.
+  `1fr` over 260ms `cubic-bezier(.16, 1, .3, 1)` when opening, and back over
+  200ms `cubic-bezier(.32, .72, 0, 1)` when closing - opening settles softly,
+  closing feels decisive. The content lifts the last 8px over 300ms expo-out
+  and the chevron rotates 180deg in 200ms.
+- Reduced motion shortens the panel to 160ms and the content/chevron to 120ms
+  instead of removing them: a snap reads as a bug, a quick fade does not.
 - Collapsed state: `inert` on the panel (plus `min-height: 0; overflow: hidden`
   on the inner wrapper) - the card is visually a title bar, and the hidden
   content cannot receive focus, clicks or screen-reader navigation.
@@ -304,13 +307,18 @@ height measuring.
   bars); `aria-expanded` is bound to the drawer state and `aria-controls="snav"`.
   On mobile the in-drawer close button takes over and announces "Close
   navigation menu"; the covered toolbar button is removed from the tab order.
+  Escape closes the overlay drawer as well - Material's sidenav does not do this
+  itself, so `AppComponent` owns a document-level `keydown.escape` handler.
 - Disclosure cards (Portfolio): the whole card header is a native `<button>`
   inside the `<h3>`, with `aria-expanded` and `aria-controls`; the pool is
   `inert` while closed so the description, chips and link cannot be tabbed to,
   and it stays in the DOM so content remains searchable.
-- Reduced motion: starfield animations are switched off, the backdrop photo is
-  already a still, view transitions are disabled, and all transitions are
-  reduced via `prefers-reduced-motion: reduce`.
+- Reduced motion: the starfield animations are switched off and the backdrop
+  photo is already a still. Functional motion (drawer, disclosure, route
+  change) is kept but shortened and simplified - see the motion rules below.
+  Never disable every transition with a `*` rule: Material's drawer transform
+  is Web Animations and would keep sliding while the CSS transitions snapped,
+  which is exactly the jank `prefers-reduced-motion` is meant to avoid.
 - Colour is never the only signal (active nav also has an inset bar and
   `aria-current`).
 - Images need `alt`; decorative layers (starfield, backdrop photo and its scrim)
@@ -381,11 +389,15 @@ each navigation in a View Transition.
 - `.app-backdrop` and `.app-toolbar` carry `view-transition-name`s and
   `::view-transition-*-<name>` is set to `animation: none`, so the chrome and
   the scene stay put while only the page content cross-fades.
-- Root: old state 160ms `vt-page-out` (fade up), new state 300ms
-  `vt-page-in` (fade up from 12px). Both use `cubic-bezier` and
+- Root: old state 220ms `vt-page-out` (fade out and 14px rise), new state
+  420ms `vt-page-in` (fade in from 24px, expo-out). Both animate
   `transform`/`opacity` only.
-- Reduced motion disables both animations; the transition degrades to an
-  instant swap.
+- Reduced motion keeps the transition but makes it a pure cross-fade: 120ms
+  out, 180ms in, no movement.
+- Browsers without the View Transitions API fall back to a `page-enter`
+  keyframe on the routed `<main>`: 420ms expo-out rise, 150ms opacity fade
+  under reduced motion. `AppComponent` decides once per navigation whether the
+  native API exists.
 - View transitions fire after the router commits, so scroll restoration
   (`mat-sidenav-content` reset on `NavigationEnd`) still runs and the new page
   starts at the top.
@@ -409,6 +421,12 @@ re-theme Material component-by-component; extend tokens first.
   `src/styles.css`. No new dependencies - fonts are the only external requests.
 - Hosting is static; the shell must work with client-side routing and direct
   deep links (hash-free paths handled by the host).
+
+- Copy rules: the site is personal, first person and dry - keep the playful
+tone ("huge nerd", "Hi." sidebar, the 🖖🏿 footer). It is not a CV page: no
+employment history, employer names, dates, phone number or résumé download.
+Public links are the portfolio, LinkedIn and GitHub only. Skills belong in the
+About "Tools I reach for" pane as grouped chips, not as a timeline.
 
 ## How to add a page
 

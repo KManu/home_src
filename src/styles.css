@@ -342,13 +342,34 @@ mat-divider {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  /* Decorative motion is switched off: the drifting starfield. */
+  #stars,
+  #stars2,
+  #stars3,
+  #stars::after,
+  #stars2::after,
+  #stars3::after {
+    animation: none !important;
+  }
+
+  /* Functional motion is kept, just shorter and calmer. Nuking every
+     transition made the drawer snap while Material's WAAPI drawer still
+     slid, and the disclosure cards popped instead of opening. */
+  .mat-drawer-content {
+    transition-duration: 400ms !important;
+  }
+
+  .project-card__panel {
+    transition-duration: 160ms !important;
+  }
+
+  .project-card__content,
+  .project-card__chevron {
+    transition-duration: 120ms !important;
+  }
+
+  .app-main.page-enter {
+    animation: 150ms ease both page-enter-fade;
   }
 }
 
@@ -375,13 +396,14 @@ mat-divider {
 
 /* Route transitions: Angular's withViewTransitions() starts a cross-fade per
    navigation. The backdrop and toolbar carry their own view-transition-name so
-   they stay put while only the page content moves. */
+   they stay put while only the page content moves. The outgoing page clears
+   quickly, the incoming one settles in with an expo-out rise. */
 ::view-transition-old(root) {
-  animation: 160ms cubic-bezier(0.4, 0, 1, 1) both vt-page-out;
+  animation: 220ms cubic-bezier(0.4, 0, 1, 1) both vt-page-out;
 }
 
 ::view-transition-new(root) {
-  animation: 300ms cubic-bezier(0.16, 1, 0.3, 1) both vt-page-in;
+  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) both vt-page-in;
 }
 
 ::view-transition-old(app-backdrop),
@@ -396,20 +418,54 @@ mat-divider {
 @keyframes vt-page-out {
   to {
     opacity: 0;
-    transform: translateY(-8px) scale(0.995);
+    transform: translateY(-14px) scale(0.992);
   }
 }
 
 @keyframes vt-page-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.998);
+    transform: translateY(24px) scale(0.996);
+  }
+}
+
+/* Browsers without the View Transitions API (Firefox, older Safari) get a
+   keyframe on <main> instead, fired from AppComponent on NavigationEnd. */
+.app-main.page-enter {
+  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) both page-enter;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes page-enter-fade {
+  from {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
+  ::view-transition-old(root) {
+    animation: 120ms ease both vt-page-fade-out;
+  }
+
   ::view-transition-new(root) {
-    animation: none;
+    animation: 180ms ease both vt-page-fade-in;
+  }
+}
+
+@keyframes vt-page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-page-fade-in {
+  from {
+    opacity: 0;
   }
 }
