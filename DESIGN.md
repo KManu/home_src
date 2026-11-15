@@ -46,12 +46,21 @@ All tokens live on `:root` in `src/styles.css`.
 | `--color-focus` | `#ffd166` | Focus ring |
 | `--color-scrim` | `rgba(5, 10, 14, 0.55)` | Drawer backdrop |
 
-Contrast, measured on the composited glass (7% white frost over the backdrop, so
-these already include the frost): body `--color-text` 12.6:1,
-`--color-text-muted` 7.3:1, `--color-text-faint` 4.9:1. `--color-text-faint` is
-reserved for decorative marks (the external-link arrow) and is never used for
-body copy - if you need text on glass, use `--color-text` or
-`--color-text-muted`. Do not put muted text on `--color-accent`.
+Contrast, measured on rendered pixels over the glass (7% white frost plus sheen,
+so these already include it). With the nebula running at `intensity: 0.35` and
+sampling the brightest backdrop pixels behind text - the worst case the user can
+actually hit - panes measure body `--color-text` 7.2:1 and
+`--color-text-muted` 4.7:1; the sidebar measures 9.1:1 and 5.6:1. With the
+nebula disabled the same measurements rise to 12.6:1 / 7.3:1. `--color-text-faint`
+(4.9:1 on the plain gradient, ~3.5:1 on the brightest nebula patch) is reserved
+for decorative marks - the external-link arrow - and is never used for body
+copy. If you need text on glass, use `--color-text` or `--color-text-muted`. Do
+not put muted text on `--color-accent`.
+
+`--color-accent` is safe on both glass and the plain backdrop (5.4:1 or better).
+Raising `intensity` in `src/app/background/nebula.config.ts` raises the backdrop
+luminance under the panes and therefore lowers these numbers - the 0.35 default
+is the measured ceiling for keeping muted text at AA.
 
 ### Spacing
 
@@ -284,6 +293,7 @@ All cost knobs live in one typed file: `src/app/background/nebula.config.ts`.
 | `steps` | `22` | raymarch samples; step size is derived from it so brightness is stable |
 | `octaves` | `3` | noise detail per sample |
 | `speed` | `1` | drift multiplier |
+| `intensity` | `0.35` | overall nebula brightness; also the text-contrast safeguard (see below) |
 | `starThreshold` | `0.99` | higher = fewer, brighter stars |
 | `pixelated` | `false` | `image-rendering: pixelated` for the chunky 8-bit upscale |
 | `pauseWhenHidden` | `true` | stops the loop while the tab is hidden |

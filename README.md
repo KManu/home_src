@@ -73,8 +73,8 @@ Every look/cost knob is in one typed file — `src/app/background/nebula.config.
 - `NEBULA_PRESETS` has `minimum`, `low` (default), `balanced` and `high`.
   Swap the preset in `NEBULA_CONFIG` for a one-line quality change.
 - Individual fields (`fps`, `resolutionScale`, `steps`, `octaves`, `speed`,
-  `pixelated`, `pauseWhenHidden`, `respectReducedMotion`, `palette`) can be
-  overridden on top.
+  `intensity`, `pixelated`, `pauseWhenHidden`, `respectReducedMotion`, `palette`)
+  can be overridden on top.
 - `enabled: false` disables the WebGL layer entirely and the plain CSS gradient
   backdrop remains.
 

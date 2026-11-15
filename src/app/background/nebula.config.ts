@@ -42,6 +42,13 @@ export interface NebulaConfig {
   octaves: number;
   /** Drift speed multiplier (1 = one full shader pass per second of drift). */
   speed: number;
+  /**
+   * Overall nebula brightness, 0..1. This is a contrast safeguard as much as a
+   * look knob: the glass panes are a light white frost, so the backdrop under
+   * them must stay dark enough for muted text to keep 4.5:1. 0.35 is the
+   * brightest value measured to hold that on the current palette.
+   */
+  intensity: number;
   /** Star threshold in 0..1 - higher means fewer, brighter stars. */
   starThreshold: number;
   /** `true` = crisp blocky pixels (`image-rendering: pixelated`), `false` = smooth upscale. */
@@ -82,6 +89,7 @@ export const NEBULA_CONFIG: NebulaConfig = {
   ...NEBULA_PRESETS.low,
   maxPixelRatio: 1,
   speed: 1,
+  intensity: 0.35,
   starThreshold: 0.99,
   pixelated: false,
   pauseWhenHidden: true,

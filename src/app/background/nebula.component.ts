@@ -38,6 +38,7 @@ const int OCTAVES = ${config.octaves};
 const float STEP_SIZE = ${stepSize};
 const float STEP_WEIGHT = ${stepWeight};
 const float STAR_THRESHOLD = ${config.starThreshold.toFixed(3)};
+const float INTENSITY = ${config.intensity.toFixed(3)};
 const vec3 NEBULA_A = vec3(${hexToGlsl(config.palette.nebulaA)});
 const vec3 NEBULA_B = vec3(${hexToGlsl(config.palette.nebulaB)});
 const vec3 CORE = vec3(${hexToGlsl(config.palette.core)});
@@ -105,7 +106,7 @@ void main() {
     vec3 tint = mix(NEBULA_A, NEBULA_B, smoothstep(0.2, 1.0, density));
     tint += CORE * smoothstep(0.85, 1.0, density) * 0.35;
 
-    col += tint * density * transmittance * 0.9 * STEP_WEIGHT;
+    col += tint * density * transmittance * 0.9 * STEP_WEIGHT * INTENSITY;
     transmittance *= clamp(1.0 - density * 4.3 * STEP_SIZE, 0.0, 1.0);
     depth += STEP_SIZE;
   }
