@@ -6,6 +6,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuComponent } from './menu/menu.component';
+import { NebulaComponent } from './background/nebula.component';
 
 /** Single source of truth for the desktop/mobile shell split. */
 const MOBILE_BREAKPOINT = '(max-width: 959px)';
@@ -13,7 +14,7 @@ const MOBILE_BREAKPOINT = '(max-width: 959px)';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, MatIconModule, MatSidenavModule, MenuComponent],
+  imports: [RouterOutlet, MatIconModule, MatSidenavModule, MenuComponent, NebulaComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

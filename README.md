@@ -64,6 +64,25 @@ To build with development settings instead:
 npm run build -- --configuration development
 ```
 
+## Background and performance
+
+The animated background is a restored CSS starfield plus a WebGL nebula layer.
+Every look/cost knob is in one typed file — `src/app/background/nebula.config.ts`
+— so you can rebalance without touching the shader:
+
+- `NEBULA_PRESETS` has `minimum`, `low` (default), `balanced` and `high`.
+  Swap the preset in `NEBULA_CONFIG` for a one-line quality change.
+- Individual fields (`fps`, `resolutionScale`, `steps`, `octaves`, `speed`,
+  `pixelated`, `pauseWhenHidden`, `respectReducedMotion`, `palette`) can be
+  overridden on top.
+- `enabled: false` disables the WebGL layer entirely and the plain CSS gradient
+  backdrop remains.
+
+The layer pauses while the tab is hidden and draws a single still frame when the
+user prefers reduced motion (the starfield animations stop too). The design
+rationale, tuning order and measured contrast are documented in
+[DESIGN.md](DESIGN.md).
+
 ## Tests
 
 ```bash

@@ -237,8 +237,9 @@ easter-egg footer pinned to the bottom. Links use the global `.nav-link` class:
   height.
 - Drawer toggle has an accessible name, `aria-expanded` bound to drawer state
   and `aria-controls="snav"`.
-- Reduced motion: starfield animations are switched off and all transitions /
-  animations are reduced via `prefers-reduced-motion: reduce`.
+- Reduced motion: starfield animations are switched off, the nebula draws a
+  single still frame, and all transitions / animations are reduced via
+  `prefers-reduced-motion: reduce`.
 - Colour is never the only signal (active nav also has an inset bar and
   `aria-current`).
 - Images need `alt`; decorative layers (starfield) are `aria-hidden`.
@@ -259,9 +260,60 @@ rules were intentionally dropped - the background gradient now lives on
 `.app-backdrop` and `<body>` (fallback) via tokens, and the title layer is no
 longer used.
 
-Layering: `.app-backdrop` and the stars sit at z-index 0 inside `app-root`'s
-isolated stacking context (which is also the backdrop root the panes frost); the
-drawer container sits at z-index 1; the sticky toolbar at z-index 30.
+Layering: `.app-backdrop` (z-index 0, the CSS gradient), then the `<app-nebula>`
+canvas (z-index 0, above the gradient and below the stars), then the stars
+(z-index 0), all inside `app-root`'s isolated stacking context (which is also the
+backdrop root the panes frost); the drawer container sits at z-index 1; the
+sticky toolbar at z-index 30.
+
+## Galactic background (nebula)
+
+On top of the restored starfield there is a WebGL "volumetric nebula": a
+half-resolution raymarched fragment shader that draws slow, tinted depth slices
+plus twinkling stars behind the glass. It is a background layer, never content -
+it has no DOM semantics, no text, and no pointer events.
+
+All cost knobs live in one typed file: `src/app/background/nebula.config.ts`.
+
+| Knob | Default | What it costs |
+| --- | --- | --- |
+| `enabled` | `true` | `false` creates no WebGL context and leaves the gradient backdrop |
+| `fps` | `15` (preset `low`) | frames per second; the drift is slow, so 15 is the practical floor and 10 starts to step |
+| `resolutionScale` | `0.35` | pixels rendered, then upscaled; cost is linear in area, so 0.35 is ~1/8 the pixels |
+| `maxPixelRatio` | `1` | caps DPR so retina phones do not multiply the work |
+| `steps` | `22` | raymarch samples; step size is derived from it so brightness is stable |
+| `octaves` | `3` | noise detail per sample |
+| `speed` | `1` | drift multiplier |
+| `starThreshold` | `0.99` | higher = fewer, brighter stars |
+| `pixelated` | `false` | `image-rendering: pixelated` for the chunky 8-bit upscale |
+| `pauseWhenHidden` | `true` | stops the loop while the tab is hidden |
+| `respectReducedMotion` | `true` | one still frame instead of the loop |
+| `palette` | teal/magenta/warm core | hex colours parsed into the shader at startup |
+
+`NEBULA_PRESETS` (minimum / low / balanced / high) are spreads for
+`NEBULA_CONFIG`; switch quality with one edit:
+
+```ts
+export const NEBULA_CONFIG: NebulaConfig = {
+  ...NEBULA_PRESETS.balanced, // instead of low
+  // ...overrides
+};
+```
+
+`NebulaComponent` (`src/app/background/nebula.component.ts`) obeys the config:
+it sizes the drawing buffer from the viewport, `resolutionScale` and
+`maxPixelRatio`, throttles `requestAnimationFrame` to `fps`, stops on
+`visibilitychange`, draws a single still frame under reduced motion (and reacts
+if the user changes that setting live), survives context loss, and hides the
+canvas when WebGL or the shader is unavailable so the CSS gradient shows
+through. The shader's step count and octave count are compiled in as `#define`s,
+so changing them recompiles the program rather than adding a loop branch.
+
+Performance notes: the canvas itself is cheap; the real cost is the glass panes
+re-blurring a moving background every frame, which is why the blur radius stays
+fixed at `--blur-pane` and the background drifts slowly rather than scrolling.
+If a low-end machine stutters, lower `fps` first, then `resolutionScale`, then
+`steps` - in that order - or set `enabled: false`.
 
 ## Material theme decision
 
@@ -301,6 +353,8 @@ re-theme Material component-by-component; extend tokens first.
 - `src/index.html` - document metadata, fonts, no Roboto.
 - `src/styles.css` - tokens, base, primitives, Material overrides.
 - `src/starfield.css` - restored star layers and `animStar` keyframes.
+- `src/app/background/nebula.config.ts` - every nebula perf/look knob (start here).
+- `src/app/background/nebula.component.ts` - the WebGL layer that obeys it.
 - `src/app/app.component.*` - shell: drawer, sticky toolbar, main landmark.
 - `src/app/menu/menu.component.*` - sidebar content.
 - `tailwind.config.js` - Tailwind wiring; `font-sans` maps to `--font-sans`.
