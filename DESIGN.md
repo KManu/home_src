@@ -41,22 +41,26 @@ All tokens live on `:root` in `src/styles.css`.
 | `--glass-sheen-start` | `rgba(255, 255, 255, 0.10)` | Panes: sheen top-left |
 | `--glass-sheen-end` | `rgba(255, 255, 255, 0.02)` | Panes: sheen bottom-right |
 | `--glass-highlight` | `rgba(255, 255, 255, 0.18)` | Panes: 1px inner top edge |
+| `--glass-base` | `rgba(7, 16, 23, 0.60)` | Panes: dark base tint under the frost |
 | `--glass-opaque` | `rgba(17, 31, 38, 0.94)` | `@supports` fallback fill |
+| `--nebula-opacity` | `0.95` | Exposure of the baked nebula layer |
 | `--color-text` | `#f5f7fa` | Body copy |
-| `--color-text-muted` | `rgba(245, 247, 250, 0.72)` | Secondary copy |
-| `--color-text-faint` | `rgba(245, 247, 250, 0.55)` | Metadata, external marks |
+| `--color-text-muted` | `rgba(245, 247, 250, 0.80)` | Secondary copy |
+| `--color-text-faint` | `rgba(245, 247, 250, 0.60)` | Metadata, external marks |
 | `--color-accent` | `#ffc857` | Eyebrows, links, active marker |
 | `--color-accent-contrast` | `#102027` | Text on accent (skip link) |
 | `--color-focus` | `#ffd166` | Focus ring |
 | `--color-scrim` | `rgba(5, 10, 14, 0.55)` | Drawer backdrop |
 
-Contrast, measured on rendered pixels over the glass (7% white frost plus sheen,
-so these already include it) and over the brightest backdrop pixels behind text:
-panes measure body `--color-text` 12.6:1, `--color-text-muted` 7.3:1, and
-`--color-text-faint` 4.9:1. The sidebar measures higher still. `--color-text-faint`
-is reserved for decorative marks - the external-link arrow - and is never used
-for body copy. If you need text on glass, use `--color-text` or
-`--color-text-muted`. Do not put muted text on `--color-accent`.
+Contrast is measured on rendered pixels, not on token maths: text is sampled over
+the brightest pixels of the space backdrop that sit behind the panes. Over the
+darkest 99% of pane pixels the copy measures body `--color-text` 8.4:1 and
+`--color-text-muted` 6.1:1; the worst single pane pixel still measures 6.4:1
+body and 4.8:1 muted, so both clear WCAG AA everywhere. `--color-text-faint`
+measures 3.2-3.8:1 and is therefore reserved for decorative marks - the
+external-link arrow - and is never used for body copy. If you need text on
+glass, use `--color-text` or `--color-text-muted`. Do not put muted text on
+`--color-accent`.
 
 `--color-accent` is safe on both glass and the plain backdrop (5.4:1 or better).
 
@@ -136,7 +140,10 @@ for fonts.
 +----------------------------------------------------------+
 | app-root (100dvh, overflow hidden, isolation isolate)    |
 |                                                          |
-|  .app-backdrop (fixed, z 0, radial gradient)             |
+|  .app-backdrop (fixed, z 0, radial gradient + space scene) |
+|    .space-nebula (baked still, slow drift)                |
+|    .black-hole (baked shadow + rotating disc, top right)   |
+|    .shooting-star x2 (transform-only streaks)              |
 |  #stars / #stars2 / #stars3  (fixed, z 0, pointer none)  |
 |                                                          |
 |  mat-sidenav-container (100%, transparent, z 1)          |
@@ -233,17 +240,18 @@ screen-reader-only utility.
 One recipe, defined once on `.pane` in `src/styles.css` and reused by the
 sidebar and toolbar:
 
-- tint: `--color-surface` plus a `145deg` sheen from `--glass-sheen-start` to
-  `--glass-sheen-end`;
+- tint: a dark base wash `--glass-base` (this is what keeps copy readable over
+  the bright accretion disc), then `--color-surface` plus a `145deg` sheen from
+  `--glass-sheen-start` to `--glass-sheen-end`;
 - frosting: `backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane))`;
 - edges: 1px `--color-border`, 1px inner top highlight `--glass-highlight`;
 - depth: `--shadow-pane` and `--radius-pane`.
 
 Frosting only samples what is painted inside the element's backdrop root, so the
-shell paints `.app-backdrop` (the radial gradient) and the starfield layers
-inside `app-root`; `app-root`'s `isolation: isolate` makes that the backdrop
-root for every pane. `<body>` carries the same gradient only as a pre-bootstrap
-paint fallback.
+shell paints `.app-backdrop` (radial gradient + baked space scene) and the
+starfield layers inside `app-root`; `app-root`'s `isolation: isolate` makes that
+the backdrop root for every pane. `<body>` carries the same gradient only as a
+pre-bootstrap paint fallback.
 
 Rules: one blur radius for the whole site; never add a `backdrop-filter` to an
 ancestor of a pane (nested backdrop roots make the inner frost sample the wrong
@@ -300,11 +308,13 @@ height measuring.
   inside the `<h3>`, with `aria-expanded` and `aria-controls`; the pool is
   `inert` while closed so the description, chips and link cannot be tabbed to,
   and it stays in the DOM so content remains searchable.
-- Reduced motion: starfield animations are switched off and all transitions /
-  animations are reduced via `prefers-reduced-motion: reduce`.
+- Reduced motion: starfield animations are switched off, the space scene freezes
+  to its baked still frame, view transitions are disabled, and all transitions
+  are reduced via `prefers-reduced-motion: reduce`.
 - Colour is never the only signal (active nav also has an inset bar and
   `aria-current`).
-- Images need `alt`; decorative layers (starfield) are `aria-hidden`.
+- Images need `alt`; decorative layers (starfield, nebula, black hole, shooting
+  stars) are `aria-hidden`.
 
 ## Starfield
 
@@ -326,6 +336,59 @@ Layering: `.app-backdrop` (z-index 0, the CSS gradient), then the stars
 (z-index 0), all inside `app-root`'s isolated stacking context (which is also the
 backdrop root the panes frost); the drawer container sits at z-index 1; the
 sticky toolbar at z-index 30.
+
+## Space backdrop
+
+The stage behind the glass is a small composited scene, not a render loop. Every
+frame cost is a GPU transform on a texture that was baked once; nothing is drawn
+per frame in JS.
+
+- **Nebula** - `/assets/space/nebula.webp` (2048x1152, 72 KB) and
+  `/assets/space/nebula-mobile.webp` (1200x1560, 43 KB) swapped at the 960px
+  breakpoint. It drifts with `nebula-drift`: a 180s alternating
+  `translate3d` + `scale` on the compositor. It was baked from a raymarched
+  WebGL shader; the shader is build-time tooling, not shipped code.
+- **Black hole** - two baked layers so it reads as a tilted disc:
+  `/assets/space/black-hole.webp` (shadow + photon ring, 39 KB) and
+  `/assets/space/accretion-disc.webp` (346 KB). The disc sits in a plane
+  rotated `-13deg` and squashed (`scaleY(0.38)`); the back half is drawn behind
+  the shadow, the front half is clipped to the lower half and drawn on top.
+  The disc spins with `bh-spin` (64s linear) and two conic "hot spot" sweeps
+  run at 19s and 11s. A `bh-pulse` glow breathes at 9s. Motion is obvious at a
+  glance, which was the brief.
+- **Shooting stars** - two 2px gradient streaks, `translate3d` only, 9.5s and
+  13s loops with long invisible gaps.
+- **Time of day** - `AppComponent.setDayPart()` stamps
+  `<html data-daypart="dawn|day|dusk|night">` once; CSS overrides
+  `--color-bg-glow`, `--color-bg-deep` and `--nebula-opacity` for dawn/day/dusk.
+  Text tokens are untouched, so contrast never changes with the hour.
+- **Reduced motion** - the global reduced-motion rule clamps every animation to
+  a single 0.01ms iteration, so the scene becomes a still frame; the layout and
+  glass are unchanged. Verify with `prefers-reduced-motion: reduce` before
+  touching timings - headless browsers report `reduce` by default.
+
+Composition rules: the black hole lives top-right on desktop (cropped by the
+viewport edge so it never becomes a background poster) and top-right on mobile at
+reduced exposure; it may sit behind panes but never behind body copy without the
+`--glass-base` tint in place. Assets total ~500 KB, lazy in effect because they
+are only referenced by the shell's CSS.
+
+## Page transitions
+
+`provideRouter(routes, withViewTransitions())` in `src/app/app.config.ts` wraps
+each navigation in a View Transition.
+
+- `.app-backdrop` and `.app-toolbar` carry `view-transition-name`s and
+  `::view-transition-*-<name>` is set to `animation: none`, so the chrome and
+  the scene stay put while only the page content cross-fades.
+- Root: old state 160ms `vt-page-out` (fade up), new state 300ms
+  `vt-page-in` (fade up from 12px). Both use `cubic-bezier` and
+  `transform`/`opacity` only.
+- Reduced motion disables both animations; the transition degrades to an
+  instant swap.
+- View transitions fire after the router commits, so scroll restoration
+  (`mat-sidenav-content` reset on `NavigationEnd`) still runs and the new page
+  starts at the top.
 
 ## Material theme decision
 
@@ -365,6 +428,10 @@ re-theme Material component-by-component; extend tokens first.
 - `src/index.html` - document metadata, fonts, no Roboto.
 - `src/styles.css` - tokens, base, primitives, Material overrides.
 - `src/starfield.css` - restored star layers and `animStar` keyframes.
-- `src/app/app.component.*` - shell: drawer, sticky toolbar, main landmark.
+- `src/assets/space/*.webp` - baked nebula, accretion disc and black hole
+  textures (generated by local tooling, committed as assets).
+- `src/app/app.component.*` - shell: drawer, sticky toolbar, main landmark,
+  space scene markup + scene motion, day part stamp.
+- `src/app/app.config.ts` - router providers incl. `withViewTransitions()`.
 - `src/app/menu/menu.component.*` - sidebar content.
 - `tailwind.config.js` - Tailwind wiring; `font-sans` maps to `--font-sans`.

@@ -29,6 +29,8 @@ export class AppComponent {
   readonly drawerOpened = signal(false);
 
   constructor() {
+    this.setDayPart();
+
     this.breakpointObserver
       .observe(MOBILE_BREAKPOINT)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -54,6 +56,23 @@ export class AppComponent {
   /** Keep the drawer state model in sync with Material's own toggling. */
   onDrawerOpenedChange(opened: boolean): void {
     this.drawerOpened.set(opened);
+  }
+
+  /**
+   * Pick a backdrop palette from the visitor's local hour. Set once on <html>
+   * so the CSS can override the gradient tokens without any per-frame work.
+   */
+  private setDayPart(): void {
+    const hour = new Date().getHours();
+    const dayPart =
+      hour >= 5 && hour < 8
+        ? 'dawn'
+        : hour >= 8 && hour < 17
+          ? 'day'
+          : hour >= 17 && hour < 21
+            ? 'dusk'
+            : 'night';
+    document.documentElement.dataset['daypart'] = dayPart;
   }
 
   private resetContentScroll(): void {

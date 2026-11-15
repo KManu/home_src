@@ -4,17 +4,236 @@
 
 /* Page gradient lives inside the shell (not only on <body>) so the panes'
    backdrop-filter can sample it: app-root's `isolation: isolate` makes this the
-   backdrop root for every pane, which is exactly what frosted glass needs. */
+   backdrop root for every pane, which is exactly what frosted glass needs.
+   It also carries the space scene: nebula still, black hole and shooting stars.
+   Kept off the view-transition snapshot so route changes only animate content. */
 .app-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   background-color: var(--color-bg);
   background-image: radial-gradient(
     ellipse at bottom,
     var(--color-bg-glow) 0%,
     var(--color-bg-deep) 100%
   );
+  view-transition-name: app-backdrop;
+}
+
+/* Baked nebula (one still frame, drifting as one composited layer). */
+.space-nebula {
+  position: absolute;
+  inset: -7%;
+  background-image: url('/assets/space/nebula.webp');
+  background-position: center;
+  background-size: cover;
+  opacity: var(--nebula-opacity, 0.95);
+  animation: nebula-drift 180s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes nebula-drift {
+  from {
+    transform: translate3d(-1.4%, 0.8%, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(1.4%, -0.9%, 0) scale(1.1);
+  }
+}
+
+/*
+ * Black hole. The shadow/ring is a baked still; the accretion disc is a
+ * separate baked texture that rotates in its own (tilted) plane, so the whole
+ * scene moves with compositor-only transforms and no per-frame shader work.
+ * The disc is layered around the shadow: back half behind, front half clipped
+ * to the lower half and drawn on top, which sells the tilt.
+ */
+.black-hole {
+  position: absolute;
+  top: clamp(-7rem, -9vh, -1rem);
+  right: clamp(-10rem, -6vw, -2rem);
+  width: clamp(360px, 48vw, 720px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.bh-glow {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 176, 96, 0.3) 0%,
+    rgba(255, 120, 40, 0.1) 44%,
+    transparent 66%
+  );
+  animation: bh-pulse 9s ease-in-out infinite;
+}
+
+.bh-plane {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-13deg) scaleY(0.38);
+  transform-origin: center;
+}
+
+.bh-plane--front {
+  clip-path: inset(50% -12% -12% -12%);
+}
+
+.bh-disc {
+  position: absolute;
+  inset: 0;
+  background-image: url('/assets/space/accretion-disc.webp');
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  filter: saturate(1.15) brightness(1.08);
+  animation: bh-spin 64s linear infinite;
+}
+
+.bh-hole {
+  position: absolute;
+  inset: 0;
+  background-image: url('/assets/space/black-hole.webp');
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  /* Keep the photon ring from blowing out to pure white behind the glass. */
+  filter: brightness(0.70) saturate(1.05);
+}
+
+/* Fast-moving hot spots sweeping the inner disc. */
+.bh-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 0 19.4%,
+    #000 20.2% 21.6%,
+    #000 22.4% 23.4%,
+    transparent 24.2%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 0 19.4%,
+    #000 20.2% 21.6%,
+    #000 22.4% 23.4%,
+    transparent 24.2%
+  );
+  animation: bh-spin 19s linear infinite;
+}
+
+.bh-sweep--wide {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 12deg,
+    rgba(255, 226, 184, 0.72) 34deg,
+    transparent 58deg 360deg
+  );
+}
+
+.bh-sweep--tight {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 210deg,
+    rgba(255, 190, 118, 0.62) 226deg,
+    transparent 244deg 360deg
+  );
+  animation-duration: 11s;
+  opacity: 0.85;
+}
+
+@keyframes bh-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The halo breathes so there is always some motion, even at a glance. */
+@keyframes bh-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* Occasional shooting star: two elements, long quiet gaps, transform only. */
+.shooting-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(110px, 16vw, 220px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(150, 180, 255, 0.15) 35%,
+    rgba(219, 231, 255, 0.95) 78%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: rotate(17deg);
+  animation: shoot 9.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.shooting-star--a {
+  top: 12%;
+  left: -14%;
+}
+
+.shooting-star--b {
+  top: 5%;
+  left: 8%;
+  width: clamp(80px, 11vw, 150px);
+  animation-delay: 5.2s;
+  animation-duration: 13s;
+  opacity: 0;
+}
+
+@keyframes shoot {
+  0%,
+  84% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(17deg);
+  }
+  86% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(62vw, 24vh, 0) rotate(17deg);
+  }
+}
+
+@media (max-width: 959px) {
+  .space-nebula {
+    background-image: url('/assets/space/nebula-mobile.webp');
+  }
+
+  .black-hole {
+    top: -7rem;
+    right: -34%;
+    bottom: auto;
+    width: clamp(320px, 116vw, 520px);
+    opacity: 0.62;
+  }
 }
 
 /* The drawer container fills the shell; it must never scroll itself. */
@@ -34,11 +253,9 @@
   overflow-y: auto;
   color: var(--color-text);
   background-color: var(--color-surface);
-  background-image: linear-gradient(
-    145deg,
-    var(--glass-sheen-start) 0%,
-    var(--glass-sheen-end) 100%
-  );
+  background-image:
+    linear-gradient(145deg, var(--glass-sheen-start) 0%, var(--glass-sheen-end) 100%),
+    linear-gradient(var(--glass-base), var(--glass-base));
   border: 0;
   box-shadow:
     var(--shadow-pane),
@@ -82,6 +299,8 @@
   border-bottom: 1px solid var(--color-border);
   backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane));
   -webkit-backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane));
+  /* Chrome is identical on every route, so keep it out of the page cross-fade. */
+  view-transition-name: app-toolbar;
 }
 
 /* Menu toggle: one hamburger that morphs into a close (X) icon with CSS only,

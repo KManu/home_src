@@ -91,7 +91,7 @@
   font-size: 1.25rem;
   color: var(--color-text-muted);
   transition:
-    transform 240ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
     color 160ms ease;
 }
 
@@ -100,18 +100,31 @@
   color: var(--color-accent);
 }
 
+.project-card--open {
+  border-color: var(--color-border-strong);
+}
+
+/*
+ * Open: expo-out on the height so it moves immediately and lands softly
+ * (260ms). Close: a shorter, faster ease (200ms) so collapsing feels decisive
+ * rather than sagging. Opacity trails the height by a beat so text never
+ * appears inside a half-open box.
+ */
 .project-card__panel {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 300ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 220ms ease;
+    grid-template-rows 200ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 140ms linear;
 }
 
 .project-card--open .project-card__panel {
   grid-template-rows: 1fr;
   opacity: 1;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms 40ms ease-out;
 }
 
 .project-card__panel-inner {
@@ -119,12 +132,26 @@
   overflow: hidden;
 }
 
+/* Content rides up into place with the expand, so the reveal has direction. */
 .project-card__content {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
   padding: 0 var(--pane-padding) var(--pane-padding);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    transform 180ms ease-in,
+    opacity 120ms ease-in;
+}
+
+.project-card--open .project-card__content {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 200ms 60ms ease-out;
 }
 
 .project-card__description {

@@ -1,4 +1,24 @@
-<div class="app-backdrop" aria-hidden="true"></div>
+<div class="app-backdrop" aria-hidden="true">
+  <div class="space-nebula"></div>
+
+  <div class="black-hole">
+    <div class="bh-glow"></div>
+    <div class="bh-plane">
+      <div class="bh-disc"></div>
+    </div>
+    <div class="bh-plane bh-plane--sweep">
+      <div class="bh-sweep bh-sweep--wide"></div>
+      <div class="bh-sweep bh-sweep--tight"></div>
+    </div>
+    <div class="bh-hole"></div>
+    <div class="bh-plane bh-plane--front">
+      <div class="bh-disc"></div>
+    </div>
+  </div>
+
+  <div class="shooting-star shooting-star--a"></div>
+  <div class="shooting-star shooting-star--b"></div>
+</div>
 
 <div id="stars" aria-hidden="true"></div>
 <div id="stars2" aria-hidden="true"></div>
@@ -39,7 +59,7 @@
       <button
         type="button"
         class="hamburger"
-        [class.hamburger--open]="drawerOpened()"
+        [class.hamburger--open]="isMobile() && drawerOpened()"
         [class.hamburger--hidden]="isMobile() && drawerOpened()"
         (click)="snav.toggle()"
         aria-controls="snav"

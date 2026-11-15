@@ -66,15 +66,31 @@ npm run build -- --configuration development
 
 ## Background and performance
 
-The animated background is the restored CSS starfield (`src/starfield.css`):
-three layers of box-shadow stars drifting upward at 50s/100s/150s, which the
-browser runs on the compositor - no JavaScript, no canvas, no per-frame work.
-`prefers-reduced-motion: reduce` switches the drift off. The deep-navy radial
-gradient behind it is a CSS gradient on `.app-backdrop` (with a `<body>`
-fallback for the pre-bootstrap frame).
+The background is four cheap, compositor-only layers behind the app shell. There
+is no render loop and no JavaScript cost after bootstrap:
 
-The design rationale, layering and measured contrast are documented in
-[DESIGN.md](DESIGN.md).
+1. the restored CSS starfield (`src/starfield.css`) - three box-shadow star
+   layers drifting at 50s/100s/150s;
+2. a baked nebula still (`src/assets/space/nebula.webp`, plus a portrait crop
+   for mobile) drifting 180s on `transform`;
+3. a black hole built from two baked textures - shadow/photon ring plus a
+   rotating accretion disc at 64s with faster hot-spot sweeps, and a pulsing
+   halo;
+4. two shooting-star streaks, `translate3d` only.
+
+`prefers-reduced-motion: reduce` freezes all of it to a single still frame.
+The deep-navy radial gradient behind it is a CSS gradient on `.app-backdrop`
+(with a `<body>` fallback for the pre-bootstrap frame). `AppComponent` also
+stamps a `data-daypart` attribute (dawn/day/dusk/night) once at startup so the
+gradient and nebula exposure shift with the visitor's local hour.
+
+Route changes use the View Transitions API (`withViewTransitions()` in
+`src/app/app.config.ts`): page content cross-fades while the scene and toolbar
+stay fixed; reduced motion swaps instantly.
+
+The textures were baked from one-off WebGL shaders and are committed as assets
+(~500 KB total). Do not replace them with a live shader or canvas - see the
+measurements and rationale in [DESIGN.md](DESIGN.md).
 
 ## Tests
 
