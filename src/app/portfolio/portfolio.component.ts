@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 
 export interface Project {
   readonly name: string;
@@ -28,7 +29,7 @@ export interface Project {
 @Component({
   selector: 'app-portfolio',
   standalone: true,
-  imports: [],
+  imports: [MatIconModule],
   templateUrl: './portfolio.component.html',
   styleUrl: './portfolio.component.css'
 })
@@ -122,4 +123,23 @@ export class PortfolioComponent {
       ]
     }
   ];
+
+  /** Cards the visitor has opened. Every card starts closed (title only). */
+  private readonly openProjects = signal<ReadonlySet<string>>(new Set<string>());
+
+  isOpen(name: string): boolean {
+    return this.openProjects().has(name);
+  }
+
+  toggle(name: string): void {
+    this.openProjects.update((open) => {
+      const next = new Set(open);
+      if (next.has(name)) {
+        next.delete(name);
+      } else {
+        next.add(name);
+      }
+      return next;
+    });
+  }
 }

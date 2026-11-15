@@ -14,6 +14,10 @@ prebuilt theme), Tailwind 3 for utility escape hatches, plain CSS for the system
   its own scrolling.
 - One token palette, one pane recipe, one page recipe. Pages should not invent
   colours, spacing or radii.
+- The overall aesthetic is **serenity**: quiet contrast, soft glass, and one
+  uniform spacing rhythm. Macro spacing is always the same step - page gutters,
+  pane padding and the gaps between panes all equal `--space-5` - so the page
+  reads as evenly spaced rather than hand-tuned.
 - Accessible by default: keyboard, focus, reduced motion, contrast, landmarks.
 - No new dependencies. Angular 17.0.x APIs only (no signal queries).
 
@@ -47,29 +51,39 @@ All tokens live on `:root` in `src/styles.css`.
 | `--color-scrim` | `rgba(5, 10, 14, 0.55)` | Drawer backdrop |
 
 Contrast, measured on rendered pixels over the glass (7% white frost plus sheen,
-so these already include it). With the nebula running at `intensity: 0.35` and
-sampling the brightest backdrop pixels behind text - the worst case the user can
-actually hit - panes measure body `--color-text` 7.2:1 and
-`--color-text-muted` 4.7:1; the sidebar measures 9.1:1 and 5.6:1. With the
-nebula disabled the same measurements rise to 12.6:1 / 7.3:1. `--color-text-faint`
-(4.9:1 on the plain gradient, ~3.5:1 on the brightest nebula patch) is reserved
-for decorative marks - the external-link arrow - and is never used for body
-copy. If you need text on glass, use `--color-text` or `--color-text-muted`. Do
-not put muted text on `--color-accent`.
+so these already include it) and over the brightest backdrop pixels behind text:
+panes measure body `--color-text` 12.6:1, `--color-text-muted` 7.3:1, and
+`--color-text-faint` 4.9:1. The sidebar measures higher still. `--color-text-faint`
+is reserved for decorative marks - the external-link arrow - and is never used
+for body copy. If you need text on glass, use `--color-text` or
+`--color-text-muted`. Do not put muted text on `--color-accent`.
 
 `--color-accent` is safe on both glass and the plain backdrop (5.4:1 or better).
-Raising `intensity` in `src/app/background/nebula.config.ts` raises the backdrop
-luminance under the panes and therefore lowers these numbers - the 0.35 default
-is the measured ceiling for keeping muted text at AA.
 
 ### Spacing
 
 `--space-1` .25rem, `--space-2` .5rem, `--space-3` .75rem, `--space-4` 1rem,
 `--space-5` 1.5rem, `--space-6` 2rem, `--space-7` 3rem, `--space-8` 4rem.
 
-Use the scale for gaps and padding. Fluid page gutters are `--gutter`
-(`clamp(1rem, 3vw, 2.5rem)`); pane internals use `--pane-padding`
-(`clamp(1.25rem, 2.5vw, 2rem)`).
+Spacing is intentionally reduced to a few fixed roles so the site stays serene
+and evenly spaced. Nothing is fluid any more: the rhythm is the same from
+320px to 1920px.
+
+| Role | Token | Value |
+| --- | --- | --- |
+| Page inline padding (`--gutter`) | `--space-5` | 24px |
+| Pane internal padding (`--pane-padding`) | `--space-5` | 24px |
+| Gap between panes / page sections (`.page` gap) | `--space-5` | 24px |
+| Gap between cards in a grid | `--space-5` | 24px |
+| Stacked copy inside a pane (`.pane__body`, card content) | `--space-4` | 16px |
+| Section heading to its content | `--space-4` | 16px |
+| Eyebrow / title / lede cluster | `--space-3` | 12px |
+| Tight label to value, meta marks | `--space-1` | 4px |
+
+Rules: use the scale, never raw px/rem for spacing; if a new gap is needed,
+reuse an existing role instead of inventing a value. Micro spacing (12px/16px)
+lives inside a component; macro spacing (24px) lives between components.
+`--space-6`+ is reserved for one-off editorial blocks, not the page shell.
 
 ### Typography
 
@@ -113,8 +127,8 @@ for fonts.
 | `--sidebar-width-mobile` | `min(86vw, 340px)` | Overlay drawer |
 | `--content-max` | 1120px | Page column |
 | `--header-height` | 3.5rem | Sticky toolbar |
-| `--gutter` | `clamp(1rem, 3vw, 2.5rem)` | Page inline padding |
-| `--pane-padding` | `clamp(1.25rem, 2.5vw, 2rem)` | Pane internals |
+| `--gutter` | `--space-5` (24px) | Page inline padding |
+| `--pane-padding` | `--space-5` (24px) | Pane internals |
 
 ## Shell layout contract
 
@@ -151,7 +165,17 @@ Scroll ownership:
 - `mat-sidenav`: scrolls independently (`overflow-y: auto`); the menu keeps the
   footer pinned with `margin-top: auto`; no `100vh` heights inside it.
 - Sticky toolbar: `position: sticky; top: 0; z-index: 30`, glass background,
-  1px bottom border; it stays put while `<main>` scrolls.
+  1px bottom border; it stays put while `<main>` scrolls. It holds the menu
+  toggle (see below).
+- Menu toggle: one hamburger built from three CSS bars that morphs into a close
+  (X) in place - no icon swap, no second control. The same markup is used in
+  the toolbar and in the drawer, so open and close are the same affordance
+  moving with the sidebar instead of a button that disappears behind it.
+  - Mobile drawer open: the toolbar button fades out (and drops out of the tab
+    order) because the drawer covers that corner; the drawer renders its own
+    sticky close bar (`.app-sidenav__top`) at the top, above its scrolling nav.
+  - Mobile drawer closed / desktop: the toolbar button is the single toggle,
+    with `aria-expanded` and `aria-controls="snav"`.
 - Router `NavigationEnd`: mobile drawer closes; content scroll resets to top
   (rAF, after the new view renders).
 
@@ -166,8 +190,10 @@ Rule of thumb: exactly one scroll owner per axis. Pages must never set
 - Desktop (>= 960px): `mode="side"`, drawer open, no backdrop; sidebar width
   `--sidebar-width`; content column max `--content-max`.
 - Mobile (< 960px): `mode="over"`, backdrop (`--color-scrim`), drawer starts
-  closed; toolbar toggle opens it; backdrop click and Escape close it; width
-  `--sidebar-width-mobile`; toggle is icon-first (label hidden).
+  closed; the toolbar hamburger opens it; backdrop click and Escape close it;
+  width `--sidebar-width-mobile`. While the drawer is open it owns the close
+  control: a sticky close bar at the top of the drawer (hamburger morphed to X),
+  so the toggle is never painted behind the sidebar.
 - Breakpoint changes re-apply the default drawer state (desktop open, mobile
   closed) and the mode changes without a reload.
 - No horizontal overflow from 320px to 1920px. Use `minmax(0, 1fr)` grid
@@ -235,6 +261,28 @@ easter-egg footer pinned to the bottom. Links use the global `.nav-link` class:
 `routerLinkActive` plus `ariaCurrentWhenActive="page"`. External links set
 `target="_blank" rel="noopener noreferrer"` and announce "opens in a new tab".
 
+### Disclosure card (Portfolio)
+
+Portfolio entries are `.pane` cards that collapse to a title bar and expand in
+place. Closed by default, several may be open at once, and the state is a
+signal (`Set<string>` of project names) - no Material expansion panel and no JS
+height measuring.
+
+- Structure: `<article class="pane project-card">` > `<h3>` > native `<button
+  class="project-card__trigger">` (title + chevron), then the panel with
+  `role="region"`, `aria-labelledby` pointing at the trigger.
+- Motion: the panel is a CSS grid whose `grid-template-rows` animates `0fr` to
+  `1fr` over 300ms (`cubic-bezier(.4,0,.2,1)`) with a 220ms opacity fade; the
+  chevron rotates 180deg over 240ms. Reduced motion collapses these to ~0ms via
+  the global rule.
+- Collapsed state: `inert` on the panel (plus `min-height: 0; overflow: hidden`
+  on the inner wrapper) - the card is visually a title bar, and the hidden
+  content cannot receive focus, clicks or screen-reader navigation.
+- Do not use `display: none` or `visibility: hidden` for the closed panel: the
+  text should stay in the document for search engines and for the QA harness.
+- The card grid stays `repeat(auto-fill, minmax(min(100%, 280px), 1fr))` with
+  `align-items: start` so an expanded card grows only in its own track.
+
 ## Accessibility
 
 - Landmarks: shell owns `<main id="main">`; pages own exactly one `<h1>`; sidebar
@@ -244,11 +292,16 @@ easter-egg footer pinned to the bottom. Links use the global `.nav-link` class:
   remove outlines; do not use `outline: none` in new code.
 - Targets: interactive elements are at least 44x44px; menu links 44px min
   height.
-- Drawer toggle has an accessible name, `aria-expanded` bound to drawer state
-  and `aria-controls="snav"`.
-- Reduced motion: starfield animations are switched off, the nebula draws a
-  single still frame, and all transitions / animations are reduced via
-  `prefers-reduced-motion: reduce`.
+- Drawer toggle is one accessible hamburger (44x44, accessible name, morphing
+  bars); `aria-expanded` is bound to the drawer state and `aria-controls="snav"`.
+  On mobile the in-drawer close button takes over and announces "Close
+  navigation menu"; the covered toolbar button is removed from the tab order.
+- Disclosure cards (Portfolio): the whole card header is a native `<button>`
+  inside the `<h3>`, with `aria-expanded` and `aria-controls`; the pool is
+  `inert` while closed so the description, chips and link cannot be tabbed to,
+  and it stays in the DOM so content remains searchable.
+- Reduced motion: starfield animations are switched off and all transitions /
+  animations are reduced via `prefers-reduced-motion: reduce`.
 - Colour is never the only signal (active nav also has an inset bar and
   `aria-current`).
 - Images need `alt`; decorative layers (starfield) are `aria-hidden`.
@@ -269,61 +322,10 @@ rules were intentionally dropped - the background gradient now lives on
 `.app-backdrop` and `<body>` (fallback) via tokens, and the title layer is no
 longer used.
 
-Layering: `.app-backdrop` (z-index 0, the CSS gradient), then the `<app-nebula>`
-canvas (z-index 0, above the gradient and below the stars), then the stars
+Layering: `.app-backdrop` (z-index 0, the CSS gradient), then the stars
 (z-index 0), all inside `app-root`'s isolated stacking context (which is also the
 backdrop root the panes frost); the drawer container sits at z-index 1; the
 sticky toolbar at z-index 30.
-
-## Galactic background (nebula)
-
-On top of the restored starfield there is a WebGL "volumetric nebula": a
-half-resolution raymarched fragment shader that draws slow, tinted depth slices
-plus twinkling stars behind the glass. It is a background layer, never content -
-it has no DOM semantics, no text, and no pointer events.
-
-All cost knobs live in one typed file: `src/app/background/nebula.config.ts`.
-
-| Knob | Default | What it costs |
-| --- | --- | --- |
-| `enabled` | `true` | `false` creates no WebGL context and leaves the gradient backdrop |
-| `fps` | `15` (preset `low`) | frames per second; the drift is slow, so 15 is the practical floor and 10 starts to step |
-| `resolutionScale` | `0.35` | pixels rendered, then upscaled; cost is linear in area, so 0.35 is ~1/8 the pixels |
-| `maxPixelRatio` | `1` | caps DPR so retina phones do not multiply the work |
-| `steps` | `22` | raymarch samples; step size is derived from it so brightness is stable |
-| `octaves` | `3` | noise detail per sample |
-| `speed` | `1` | drift multiplier |
-| `intensity` | `0.35` | overall nebula brightness; also the text-contrast safeguard (see below) |
-| `starThreshold` | `0.99` | higher = fewer, brighter stars |
-| `pixelated` | `false` | `image-rendering: pixelated` for the chunky 8-bit upscale |
-| `pauseWhenHidden` | `true` | stops the loop while the tab is hidden |
-| `respectReducedMotion` | `true` | one still frame instead of the loop |
-| `palette` | teal/magenta/warm core | hex colours parsed into the shader at startup |
-
-`NEBULA_PRESETS` (minimum / low / balanced / high) are spreads for
-`NEBULA_CONFIG`; switch quality with one edit:
-
-```ts
-export const NEBULA_CONFIG: NebulaConfig = {
-  ...NEBULA_PRESETS.balanced, // instead of low
-  // ...overrides
-};
-```
-
-`NebulaComponent` (`src/app/background/nebula.component.ts`) obeys the config:
-it sizes the drawing buffer from the viewport, `resolutionScale` and
-`maxPixelRatio`, throttles `requestAnimationFrame` to `fps`, stops on
-`visibilitychange`, draws a single still frame under reduced motion (and reacts
-if the user changes that setting live), survives context loss, and hides the
-canvas when WebGL or the shader is unavailable so the CSS gradient shows
-through. The shader's step count and octave count are compiled in as `#define`s,
-so changing them recompiles the program rather than adding a loop branch.
-
-Performance notes: the canvas itself is cheap; the real cost is the glass panes
-re-blurring a moving background every frame, which is why the blur radius stays
-fixed at `--blur-pane` and the background drifts slowly rather than scrolling.
-If a low-end machine stutters, lower `fps` first, then `resolutionScale`, then
-`steps` - in that order - or set `enabled: false`.
 
 ## Material theme decision
 
@@ -363,8 +365,6 @@ re-theme Material component-by-component; extend tokens first.
 - `src/index.html` - document metadata, fonts, no Roboto.
 - `src/styles.css` - tokens, base, primitives, Material overrides.
 - `src/starfield.css` - restored star layers and `animStar` keyframes.
-- `src/app/background/nebula.config.ts` - every nebula perf/look knob (start here).
-- `src/app/background/nebula.component.ts` - the WebGL layer that obeys it.
 - `src/app/app.component.*` - shell: drawer, sticky toolbar, main landmark.
 - `src/app/menu/menu.component.*` - sidebar content.
 - `tailwind.config.js` - Tailwind wiring; `font-sans` maps to `--font-sans`.

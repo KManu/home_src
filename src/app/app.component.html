@@ -1,5 +1,4 @@
 <div class="app-backdrop" aria-hidden="true"></div>
-<app-nebula />
 
 <div id="stars" aria-hidden="true"></div>
 <div id="stars2" aria-hidden="true"></div>
@@ -16,6 +15,22 @@
     [opened]="drawerOpened()"
     (openedChange)="onDrawerOpenedChange($event)"
   >
+    @if (isMobile()) {
+      <div class="app-sidenav__top">
+        <button
+          type="button"
+          class="hamburger"
+          (click)="snav.close()"
+          aria-label="Close navigation menu"
+        >
+          <span class="hamburger__bars hamburger__bars--open" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    }
     <nav-content />
   </mat-sidenav>
 
@@ -23,14 +38,21 @@
     <header class="app-toolbar">
       <button
         type="button"
-        class="menu-toggle"
+        class="hamburger"
+        [class.hamburger--open]="drawerOpened()"
+        [class.hamburger--hidden]="isMobile() && drawerOpened()"
         (click)="snav.toggle()"
         aria-controls="snav"
         [attr.aria-expanded]="drawerOpened()"
         [attr.aria-label]="drawerOpened() ? 'Close navigation menu' : 'Open navigation menu'"
+        [attr.tabindex]="isMobile() && drawerOpened() ? -1 : null"
+        [attr.aria-hidden]="isMobile() && drawerOpened() ? 'true' : null"
       >
-        <mat-icon aria-hidden="true">{{ drawerOpened() ? 'chevron_left' : 'chevron_right' }}</mat-icon>
-        <span class="menu-toggle__label">Menu</span>
+        <span class="hamburger__bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
       </button>
     </header>
 

@@ -1,12 +1,10 @@
 import { Component, DestroyRef, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuComponent } from './menu/menu.component';
-import { NebulaComponent } from './background/nebula.component';
 
 /** Single source of truth for the desktop/mobile shell split. */
 const MOBILE_BREAKPOINT = '(max-width: 959px)';
@@ -14,7 +12,7 @@ const MOBILE_BREAKPOINT = '(max-width: 959px)';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, MatIconModule, MatSidenavModule, MenuComponent, NebulaComponent],
+  imports: [RouterOutlet, MatSidenavModule, MenuComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

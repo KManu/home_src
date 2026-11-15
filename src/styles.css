@@ -75,8 +75,11 @@
   --sidebar-width-mobile: min(86vw, 340px);
   --content-max: 1120px;
   --header-height: 3.5rem;
-  --gutter: clamp(1rem, 3vw, 2.5rem);
-  --pane-padding: clamp(1.25rem, 2.5vw, 2rem);
+  /* One spacing rhythm: the page gutter, the pane padding and the gap between
+     panes are all the same step so the layout reads as evenly spaced (the
+     "serenity" look) at every viewport. */
+  --gutter: var(--space-5);
+  --pane-padding: var(--space-5);
 }
 
 @layer base {
@@ -142,7 +145,7 @@
     width: 100%;
     max-width: var(--content-max);
     margin-inline: auto;
-    padding: var(--space-6) var(--gutter);
+    padding: var(--space-5) var(--gutter);
     display: flex;
     flex-direction: column;
     gap: var(--space-5);

@@ -1,6 +1,12 @@
 /*
  * Page-specific layout only. Colours, spacing, radii and type scales all come
  * from the global design tokens in src/styles.css.
+ *
+ * Portfolio cards are disclosure widgets: closed they are title cards, open
+ * they reveal the description, stack and link. The height transition animates
+ * `grid-template-rows: 0fr -> 1fr`, which is GPU-friendly enough for one card
+ * and needs no JS measuring. Content is never display:none, so it stays in the
+ * DOM for search/QA while `inert` keeps it out of the focus order when closed.
  */
 
 .page a {
@@ -20,28 +26,105 @@
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
+  align-items: start;
   margin: 0;
   padding: 0;
 }
 
 .project-card {
   min-width: 0;
+  transition: border-color 160ms ease;
 }
 
-.project-card__body {
+.project-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+.project-card__heading {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+}
+
+.project-card__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  /* Same padding as .pane__header, so a closed card is exactly one header row. */
+  padding: var(--pane-padding);
+  border: 0;
+  border-radius: var(--radius-pane);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.project-card__trigger:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* Keep the global focus ring inside the pane, whose overflow is clipped. */
+.project-card__trigger:focus-visible {
+  outline-offset: -4px;
+}
+
+.project-card__name {
+  min-width: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.project-card__chevron {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
+  transition:
+    transform 240ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 160ms ease;
+}
+
+.project-card--open .project-card__chevron {
+  transform: rotate(180deg);
+  color: var(--color-accent);
+}
+
+.project-card__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 220ms ease;
+}
+
+.project-card--open .project-card__panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.project-card__panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.project-card__content {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-  height: 100%;
-}
-
-.project-card__title {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: var(--leading-snug);
-  overflow-wrap: anywhere;
+  padding: 0 var(--pane-padding) var(--pane-padding);
 }
 
 .project-card__description {
@@ -61,7 +144,6 @@
 
 .project-card__link {
   align-self: flex-start;
-  margin-top: auto;
   overflow-wrap: anywhere;
 }
 

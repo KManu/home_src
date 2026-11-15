@@ -11,24 +11,47 @@
   <section class="project-section" aria-labelledby="projects-heading">
     <h2 id="projects-heading" class="project-section__heading">Projects</h2>
     <div class="project-grid">
-      @for (project of projects; track project.name) {
-        <article class="pane project-card">
-          <div class="pane__body project-card__body">
-            <h3 class="project-card__title">{{ project.name }}</h3>
-            <p class="project-card__description">{{ project.description }}</p>
-            <ul class="project-card__stack" aria-label="Tech stack">
-              @for (tech of project.stack; track tech) {
-                <li class="chip">{{ tech }}</li>
-              }
-            </ul>
-            @if (project.url) {
-              <a
-                class="project-card__link"
-                [href]="project.url"
-                target="_blank"
-                rel="noopener noreferrer"
-              >Visit project<span class="visually-hidden"> ({{ project.name }}, opens in a new tab)</span><span class="external-mark" aria-hidden="true">&#8599;</span></a>
-            }
+      @for (project of projects; track project.name; let i = $index) {
+        <article class="pane project-card" [class.project-card--open]="isOpen(project.name)">
+          <h3 class="project-card__heading">
+            <button
+              type="button"
+              class="project-card__trigger"
+              [id]="'project-trigger-' + i"
+              [attr.aria-expanded]="isOpen(project.name)"
+              [attr.aria-controls]="'project-panel-' + i"
+              (click)="toggle(project.name)"
+            >
+              <span class="project-card__name">{{ project.name }}</span>
+              <mat-icon class="project-card__chevron" aria-hidden="true">expand_more</mat-icon>
+            </button>
+          </h3>
+
+          <div
+            class="project-card__panel"
+            [id]="'project-panel-' + i"
+            role="region"
+            [attr.aria-labelledby]="'project-trigger-' + i"
+            [attr.inert]="isOpen(project.name) ? null : ''"
+          >
+            <div class="project-card__panel-inner">
+              <div class="project-card__content">
+                <p class="project-card__description">{{ project.description }}</p>
+                <ul class="project-card__stack" aria-label="Tech stack">
+                  @for (tech of project.stack; track tech) {
+                    <li class="chip">{{ tech }}</li>
+                  }
+                </ul>
+                @if (project.url) {
+                  <a
+                    class="project-card__link"
+                    [href]="project.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >Visit project<span class="visually-hidden"> ({{ project.name }}, opens in a new tab)</span><span class="external-mark" aria-hidden="true">&#8599;</span></a>
+                }
+              </div>
+            </div>
           </div>
         </article>
       }
