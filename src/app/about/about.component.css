@@ -1,0 +1,57 @@
+/*
+ * Page-specific layout only. Colours, spacing, radii and type scales all come
+ * from the global design tokens in src/styles.css.
+ */
+
+.page a {
+  color: var(--color-accent);
+}
+
+.about-prose p {
+  margin: 0;
+}
+
+.about-prose p + p {
+  margin-top: var(--space-4);
+}
+
+.about-lead {
+  margin: 0 0 var(--space-4);
+}
+
+.focus-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.focus-list li {
+  border-left: 2px solid var(--color-border);
+  padding-left: var(--space-4);
+}
+
+.focus-list__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.external-mark {
+  margin-left: var(--space-1);
+  font-size: 0.85em;
+}

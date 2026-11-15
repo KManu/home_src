@@ -11,7 +11,7 @@ describe('PortfolioComponent', () => {
       imports: [PortfolioComponent]
     })
     .compileComponents();
-    
+
     fixture = TestBed.createComponent(PortfolioComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

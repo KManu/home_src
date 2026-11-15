@@ -1,13 +1,18 @@
 import { Routes } from '@angular/router';
-import { AboutComponent } from './about/about.component';
-import { PortfolioComponent } from './portfolio/portfolio.component';
 
 export const routes: Routes = [
-    {
-        path: '',
-        redirectTo: 'about',
-        pathMatch: 'full'
-    },
-    { path: "about", component: AboutComponent },
-    { path: "portfolio", component: PortfolioComponent }
+  { path: '', redirectTo: 'about', pathMatch: 'full' },
+  {
+    path: 'about',
+    title: 'About — Kwabena Manu',
+    loadComponent: () =>
+      import('./about/about.component').then((m) => m.AboutComponent)
+  },
+  {
+    path: 'portfolio',
+    title: 'Portfolio — Kwabena Manu',
+    loadComponent: () =>
+      import('./portfolio/portfolio.component').then((m) => m.PortfolioComponent)
+  },
+  { path: '**', redirectTo: 'about' }
 ];
