@@ -1,16 +1,11 @@
 import { ApplicationConfig } from '@angular/core';
-import { provideRouter, withViewTransitions } from '@angular/router';
+import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import { provideAnimations } from '@angular/platform-browser/animations';
 
-// Scroll resets and the single content scroll pane are owned by the app shell
-// (mat-sidenav-content); do not add withInMemoryScrolling here.
-// View transitions give route changes a choreographed cross-fade; the CSS for
-// them lives in src/styles.css and is skipped under prefers-reduced-motion.
+// No view transitions and no page-level animations: the rail, the petrol pane,
+// the field, the sticky page header and the footer are owned by the shell and
+// persist across navigation. Only the pane body's routed content changes.
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideRouter(routes, withViewTransitions()),
-    provideAnimations()
-  ]
+  providers: [provideRouter(routes)]
 };

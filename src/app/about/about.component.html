@@ -1,136 +1,80 @@
-<div class="page">
-  <header class="page-header">
-    <p class="eyebrow">About</p>
-    <h1>Hi, I'm Kwabena</h1>
+<p class="about__summary">{{ summary }}</p>
+
+<section aria-labelledby="about-bio-heading">
+  <div class="section-head">
+    <span class="section-head__num" aria-hidden="true">02</span>
+    <h2 class="section-head__title" id="about-bio-heading">A bit about me</h2>
+    <span class="section-head__rule" aria-hidden="true"></span>
+  </div>
+
+  <div class="about__bio-grid">
     <p>
-      Full-stack software engineer with ten years of building and shipping web
-      and mobile products across the stack.
+      Hi. I'm Kwabena, a software developer and a <s>huge nerd</s> lover of all
+      things technological.
     </p>
-  </header>
+    <p>
+      I work mostly across Angular and TypeScript on the front, Node.js and PHP
+      behind it, and the plumbing in between — integrations, security hardening
+      and the release automation that makes shipping boring. Check out some of
+      what I've done in my <a routerLink="/portfolio">portfolio</a>.
+    </p>
+    <p>
+      I have a bachelor's degree in Computer Engineering from the University of
+      Ghana.
+    </p>
+  </div>
+</section>
 
-  <section class="pane" aria-labelledby="about-bio-heading">
-    <div class="pane__header">
-      <h2 id="about-bio-heading">A bit about me</h2>
-    </div>
-    <div class="pane__body about-prose">
-      <p>
-        Hi. I'm Kwabena, a software developer and a <s>huge nerd</s> lover of
-        all things technological.
-      </p>
-      <p>
-        I work mostly across Angular and TypeScript on the front, Node.js and
-        PHP behind it, and the plumbing in between — integrations, security
-        hardening and the release automation that makes shipping boring. Check
-        out some of what I've done in my
-        <a routerLink="/portfolio">portfolio</a>.
-      </p>
-      <p>
-        I have a bachelor's degree in Computer Engineering from the University
-        of Ghana.
-      </p>
-    </div>
-  </section>
+<section aria-labelledby="about-tools-heading">
+  <div class="section-head">
+    <span class="section-head__num" aria-hidden="true">03</span>
+    <h2 class="section-head__title" id="about-tools-heading">Tools I reach for</h2>
+    <span class="section-head__rule" aria-hidden="true"></span>
+  </div>
 
-  <section class="pane" aria-labelledby="about-skills-heading">
-    <div class="pane__header">
-      <h2 id="about-skills-heading">Tools I reach for</h2>
-    </div>
-    <div class="pane__body">
-      <p class="about-lead">
-        I go wherever the problem is, but these are the tools I keep coming
-        back to.
-      </p>
-      <div class="skill-groups">
-        <div class="skill-group">
-          <h3 class="skill-group__label">Languages</h3>
-          <ul class="chip-list" aria-label="Languages">
-            <li class="chip">TypeScript</li>
-            <li class="chip">JavaScript</li>
-            <li class="chip">PHP</li>
-            <li class="chip">Python</li>
-            <li class="chip">Bash</li>
-            <li class="chip">SQL</li>
-            <li class="chip">HTML &amp; CSS</li>
-          </ul>
-        </div>
-        <div class="skill-group">
-          <h3 class="skill-group__label">Front end</h3>
-          <ul class="chip-list" aria-label="Front end">
-            <li class="chip">Angular</li>
-            <li class="chip">RxJS</li>
-            <li class="chip">Ionic</li>
-            <li class="chip">SASS</li>
-            <li class="chip">Tailwind</li>
-          </ul>
-        </div>
-        <div class="skill-group">
-          <h3 class="skill-group__label">Back end &amp; data</h3>
-          <ul class="chip-list" aria-label="Back end and data">
-            <li class="chip">Node.js</li>
-            <li class="chip">NestJS</li>
-            <li class="chip">Express</li>
-            <li class="chip">MySQL</li>
-            <li class="chip">MongoDB</li>
-          </ul>
-        </div>
-        <div class="skill-group">
-          <h3 class="skill-group__label">Integrations &amp; APIs</h3>
-          <ul class="chip-list" aria-label="Integrations and APIs">
-            <li class="chip">REST</li>
-            <li class="chip">Swagger / OpenAPI</li>
-            <li class="chip">Cisco UC</li>
-            <li class="chip">Zoom</li>
-            <li class="chip">Webex</li>
-            <li class="chip">Microsoft 365</li>
-          </ul>
-        </div>
-        <div class="skill-group">
-          <h3 class="skill-group__label">Platform &amp; security</h3>
-          <ul class="chip-list" aria-label="Platform and security">
-            <li class="chip">Docker</li>
-            <li class="chip">AWS</li>
-            <li class="chip">Linux</li>
-            <li class="chip">Jenkins</li>
-            <li class="chip">SSO &amp; OAuth</li>
-            <li class="chip">LDAP / AD</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
+  <p class="lede">{{ toolsLead }}</p>
 
-  <section class="pane" aria-labelledby="about-links-heading">
-    <div class="pane__header">
-      <h2 id="about-links-heading">Find me</h2>
+  <ol class="kit-list">
+    @for (group of tools; track group.name; let i = $index) {
+      <li class="kit-row">
+        <span class="kit-row__num">{{ pad(i) }}</span>
+        <h2 class="kit-row__title">{{ group.name }}</h2>
+        <p class="kit-row__items">{{ group.items.join(' · ') }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<section aria-labelledby="about-find-heading">
+  <div class="section-head">
+    <span class="section-head__num" aria-hidden="true">04</span>
+    <h2 class="section-head__title" id="about-find-heading">Find me</h2>
+    <span class="section-head__rule" aria-hidden="true"></span>
+  </div>
+
+  <dl class="contact-list">
+    <div>
+      <dt>Portfolio</dt>
+      <dd><a routerLink="/portfolio">View my portfolio</a></dd>
     </div>
-    <div class="pane__body">
-      <ul class="link-list">
-        <li>
-          <a class="link-list__item" routerLink="/portfolio">View my portfolio</a>
-        </li>
-        <li>
-          <a
-            class="link-list__item"
-            href="https://www.linkedin.com/in/kwabena-manu/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            LinkedIn<span class="visually-hidden"> (opens in a new tab)</span>
-            <span class="external-mark" aria-hidden="true">&#8599;</span>
-          </a>
-        </li>
-        <li>
-          <a
-            class="link-list__item"
-            href="https://github.com/KManu"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub<span class="visually-hidden"> (opens in a new tab)</span>
-            <span class="external-mark" aria-hidden="true">&#8599;</span>
-          </a>
-        </li>
-      </ul>
+    <div>
+      <dt>LinkedIn</dt>
+      <dd>
+        <a
+          [href]="site.links.linkedin"
+          target="_blank"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
+      </dd>
     </div>
-  </section>
-</div>
+    <div>
+      <dt>GitHub</dt>
+      <dd>
+        <a [href]="site.links.github" target="_blank" rel="noopener noreferrer"
+          >GitHub</a
+        >
+      </dd>
+    </div>
+  </dl>
+</section>

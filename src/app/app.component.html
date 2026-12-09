@@ -1,76 +1,105 @@
-<div class="app-backdrop" aria-hidden="true">
-  <picture class="scene-photo">
-    <source media="(max-aspect-ratio: 1/1)" [attr.srcset]="backdrop.tall" />
-    <img
-      [src]="backdrop.wide"
-      [style.object-position]="backdrop.position"
-      alt=""
-      aria-hidden="true"
-      decoding="async"
-      fetchpriority="high"
-    />
-  </picture>
-  <div class="scene-scrim"></div>
-</div>
+<a class="skip-link" href="#main" (click)="skipToContent($event)">
+  Skip to content
+</a>
 
-<div id="stars" aria-hidden="true"></div>
-<div id="stars2" aria-hidden="true"></div>
-<div id="stars3" aria-hidden="true"></div>
+<div class="frame">
+  <aside class="rail" aria-label="Dossier index">
+    <a class="rail__brand" routerLink="/about" aria-label="Kwabena Manu, home">
+      <span class="rail__mark" aria-hidden="true">KM</span>
+      <span class="rail__file">Portfolio</span>
+    </a>
+    <p class="rail__role">{{ site.role }}</p>
 
-<a class="skip-link" href="#main">Skip to content</a>
-
-<mat-sidenav-container class="app-shell" [hasBackdrop]="isMobile()">
-  <mat-sidenav
-    #snav
-    id="snav"
-    class="app-sidenav"
-    [mode]="isMobile() ? 'over' : 'side'"
-    [opened]="drawerOpened()"
-    (openedChange)="onDrawerOpenedChange($event)"
-  >
-    @if (isMobile()) {
-      <div class="app-sidenav__top">
-        <button
-          type="button"
-          class="hamburger"
-          (click)="snav.close()"
-          aria-label="Close navigation menu"
+    <nav class="rail__nav" aria-label="Pages">
+      @for (item of navItems; track item.path) {
+        <a
+          class="rail__item"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
         >
-          <span class="hamburger__bars hamburger__bars--open" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
-        </button>
-      </div>
-    }
-    <nav-content />
-  </mat-sidenav>
+          <span class="rail__num">{{ item.number }}</span>
+          <span class="rail__label">{{ item.label }}</span>
+          <span class="rail__arrow" aria-hidden="true">&#8594;</span>
+        </a>
+      }
+    </nav>
 
-  <mat-sidenav-content #sidenavContent class="app-content">
-    <header class="app-toolbar">
+  </aside>
+
+  <div class="stage">
+    <div class="mbar">
+      <a class="mbar__brand" routerLink="/about" aria-label="Kwabena Manu, home">
+        <span class="mbar__mark" aria-hidden="true">KM</span>
+        <span class="mbar__file">Portfolio</span>
+      </a>
       <button
+        #menuToggle
+        id="menuToggle"
+        class="mbar__toggle"
         type="button"
-        class="hamburger"
-        [class.hamburger--open]="isMobile() && drawerOpened()"
-        [class.hamburger--hidden]="isMobile() && drawerOpened()"
-        (click)="snav.toggle()"
-        aria-controls="snav"
-        [attr.aria-expanded]="drawerOpened()"
-        [attr.aria-label]="drawerOpened() ? 'Close navigation menu' : 'Open navigation menu'"
-        [attr.tabindex]="isMobile() && drawerOpened() ? -1 : null"
-        [attr.aria-hidden]="isMobile() && drawerOpened() ? 'true' : null"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mnav"
       >
-        <span class="hamburger__bars" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-        </span>
+        <span>{{ menuOpen() ? 'Close' : 'Index' }}</span>
+        <span class="mbar__icon" aria-hidden="true"></span>
       </button>
-    </header>
+    </div>
 
-    <main #mainContent id="main" class="app-main" tabindex="-1">
-      <router-outlet />
+    <nav id="mnav" class="mnav" [hidden]="!menuOpen()" aria-label="Pages">
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >
+          <span class="mnav__num">{{ item.number }}</span>
+          <span class="mnav__label">{{ item.label }}</span>
+          <span class="mnav__arrow" aria-hidden="true">&#8594;</span>
+        </a>
+      }
+      <p class="mnav__meta">{{ site.name }} &mdash; {{ site.role }}</p>
+    </nav>
+
+    <main id="main" #pane tabindex="-1">
+      <canvas id="field" #field class="petrol-canvas" aria-hidden="true"></canvas>
+
+      <div class="view" #view>
+        <header class="view-top">
+          <div class="view-head">
+            <span class="micro">{{ chrome().number }} / {{ chrome().label }}</span>
+            <span class="view-head__meta">{{ chrome().meta }}</span>
+          </div>
+          <h1 class="dossier-h1">{{ chrome().heading }}</h1>
+        </header>
+
+        <div class="view-body">
+          <router-outlet />
+        </div>
+      </div>
     </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+
+    <footer class="foot">
+      <div class="foot__inner">
+        <p class="foot__brand">
+          {{ site.name }}<span>{{ site.role }}</span>
+        </p>
+        <nav class="foot__links" aria-label="Elsewhere">
+          <a [href]="emailHref">Email</a>
+          <a
+            [href]="site.links.linkedin"
+            target="_blank"
+            rel="noopener noreferrer"
+            >LinkedIn</a
+          >
+          <a [href]="site.links.github" target="_blank" rel="noopener noreferrer"
+            >GitHub</a
+          >
+        </nav>
+        <p class="foot__note">This is my website.</p>
+      </div>
+    </footer>
+  </div>
+</div>

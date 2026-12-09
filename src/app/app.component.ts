@@ -1,144 +1,150 @@
 import {
   Component,
-  DestroyRef,
   ElementRef,
   HostListener,
+  OnDestroy,
   ViewChild,
+  afterNextRender,
   inject,
-  signal,
+  signal
 } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { filter } from 'rxjs/operators';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MenuComponent } from './menu/menu.component';
-import { BackdropImage, pickBackdrop } from './background/gallery.config';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 
-/** Single source of truth for the desktop/mobile shell split. */
-const MOBILE_BREAKPOINT = '(max-width: 959px)';
+import { PetrolField } from './background/petrol-field';
+import {
+  EMAIL_HREF,
+  NAV_ITEMS,
+  PAGES,
+  SITE,
+  type PageChrome,
+  type PageId,
+  pageFromUrl
+} from './content/site-content';
 
+const MOBILE_BREAKPOINT = 900;
+
+/**
+ * Persistent site shell: rail, smoked-glass pane, sticky page header and
+ * footer. Only the routed page inside `.view-body` is swapped by the router, so
+ * the pane (and its WebGL field) never remount or scroll on navigation.
+ */
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, MatSidenavModule, MenuComponent],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  templateUrl: './app.component.html'
 })
-export class AppComponent {
-  /** The content pane is the only scroll container in the shell. */
-  @ViewChild('sidenavContent', { read: ElementRef })
-  private contentRef?: ElementRef<HTMLElement>;
-
-  /** Routed page wrapper, used for the non-View-Transitions fallback. */
-  @ViewChild('mainContent', { read: ElementRef })
-  private mainRef?: ElementRef<HTMLElement>;
-
-  private readonly breakpointObserver = inject(BreakpointObserver);
+export class AppComponent implements OnDestroy {
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
 
-  readonly isMobile = signal(false);
-  readonly drawerOpened = signal(false);
+  @ViewChild('pane', { static: true })
+  private readonly paneRef!: ElementRef<HTMLElement>;
 
-  /** Chosen once per visit, then fixed for the whole session. */
-  readonly backdrop: BackdropImage = pickBackdrop();
+  @ViewChild('view', { static: true })
+  private readonly viewRef!: ElementRef<HTMLElement>;
+
+  @ViewChild('field', { static: true })
+  private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
+
+  @ViewChild('menuToggle')
+  private menuToggleRef?: ElementRef<HTMLButtonElement>;
+
+  readonly navItems = NAV_ITEMS;
+  readonly site = SITE;
+  readonly emailHref = EMAIL_HREF;
+  readonly chrome = signal<PageChrome>(PAGES.about);
+  readonly menuOpen = signal(false);
+
+  private readonly navigations: Subscription;
+  private field: PetrolField | null = null;
 
   constructor() {
-    this.setDayPart();
+    this.navigations = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe(() => this.onNavigated());
 
-    this.breakpointObserver
-      .observe(MOBILE_BREAKPOINT)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((state) => {
-        this.isMobile.set(state.matches);
-        // Desktop shows the sidebar by default; mobile starts collapsed.
-        this.drawerOpened.set(!state.matches);
-      });
-
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        if (this.isMobile()) {
-          this.drawerOpened.set(false);
-        }
-        this.resetContentScroll();
-        this.playRouteFallback();
-      });
-  }
-
-  /** Keep the drawer state model in sync with Material's own toggling. */
-  onDrawerOpenedChange(opened: boolean): void {
-    this.drawerOpened.set(opened);
-  }
-
-  /** Material's overlay drawer does not handle Escape itself - do it here. */
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.isMobile() && this.drawerOpened()) {
-      this.drawerOpened.set(false);
-    }
-  }
-
-  /**
-   * Pick a backdrop palette from the visitor's local hour. Set once on <html>
-   * so the CSS can override the gradient tokens without any per-frame work.
-   */
-  private setDayPart(): void {
-    const hour = new Date().getHours();
-    const dayPart =
-      hour >= 5 && hour < 8
-        ? 'dawn'
-        : hour >= 8 && hour < 17
-          ? 'day'
-          : hour >= 17 && hour < 21
-            ? 'dusk'
-            : 'night';
-    document.documentElement.dataset['daypart'] = dayPart;
-  }
-
-  private resetContentScroll(): void {
-    const element = this.contentRef?.nativeElement;
-    if (!element) {
-      return;
-    }
-    // Wait for the routed view to render before restoring the scroll offset.
-    requestAnimationFrame(() => {
-      element.scrollTop = 0;
+    afterNextRender(() => {
+      this.syncChrome();
+      this.initField();
     });
   }
 
-  /**
-   * Angular's withViewTransitions() covers Chrome and Safari. Everywhere else
-   * the routed page gets a short keyframe so navigation still feels alive.
-   */
-  private playRouteFallback(): void {
-    // `startViewTransition` is not in the DOM typings for this TypeScript
-    // version, so probe the object shape rather than the declared type.
-    const supportsViewTransitions =
-      'startViewTransition' in document &&
-      typeof (document as Document & { startViewTransition?: unknown })
-        .startViewTransition === 'function';
-    if (supportsViewTransitions) {
+  ngOnDestroy(): void {
+    this.navigations.unsubscribe();
+    this.field?.destroy();
+    this.field = null;
+  }
+
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu(returnFocus = false): void {
+    if (!this.menuOpen()) {
       return;
     }
 
-    const element = this.mainRef?.nativeElement;
-    if (!element) {
+    this.menuOpen.set(false);
+    if (returnFocus) {
+      this.menuToggleRef?.nativeElement.focus({ preventScroll: true });
+    }
+  }
+
+  skipToContent(event: Event): void {
+    event.preventDefault();
+    this.paneRef.nativeElement.focus({ preventScroll: true });
+    this.viewRef.nativeElement.scrollTo({ top: 0 });
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.menuOpen()) {
+      this.closeMenu(true);
+    }
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (this.menuOpen() && window.innerWidth > MOBILE_BREAKPOINT) {
+      this.closeMenu();
+    }
+  }
+
+  private onNavigated(): void {
+    this.syncChrome();
+    this.closeMenu();
+    this.viewRef.nativeElement.scrollTop = 0;
+  }
+
+  private syncChrome(): void {
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+
+    const page =
+      (route.data['page'] as PageId | undefined) ??
+      pageFromUrl(this.router.url);
+
+    this.chrome.set(PAGES[page]);
+  }
+
+  private initField(): void {
+    const pane = this.paneRef.nativeElement;
+    const field = PetrolField.create(this.canvasRef.nativeElement, pane);
+    if (!field) {
+      // WebGL unavailable: the pane's CSS grid + smoked gradient remain.
       return;
     }
 
-    element.classList.remove('page-enter');
-    // Force a reflow so a repeated navigation restarts the animation.
-    void element.offsetWidth;
-    element.classList.add('page-enter');
-    element.addEventListener(
-      'animationend',
-      () => element.classList.remove('page-enter'),
-      { once: true },
-    );
+    this.field = field;
+    pane.classList.add('has-field');
   }
 }
