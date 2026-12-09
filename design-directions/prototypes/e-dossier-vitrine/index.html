@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kwabena Manu — Portfolio</title>
+  <meta name="description" content="A quiet portfolio for Kwabena Manu, full-stack software engineer in Accra, Ghana: about, selected work and toolkit.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./styles.css?v=6">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="frame" id="frame">
+    <header class="rail">
+      <a class="rail__brand" href="#/about" aria-label="Kwabena Manu — portfolio home">
+        <span class="rail__mark">KM</span>
+        <span class="rail__file">PORTFOLIO</span>
+      </a>
+      <p class="rail__role" data-site="role"></p>
+
+      <nav class="rail__nav" aria-label="Dossier index">
+        <a class="rail__item" data-rail="about" href="#/about">
+          <span class="rail__num">01</span><span class="rail__label">About</span>
+          <span class="rail__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="rail__item" data-rail="work" href="#/work">
+          <span class="rail__num">02</span><span class="rail__label">Portfolio</span>
+          <span class="rail__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="rail__item" data-rail="toolkit" href="#/toolkit">
+          <span class="rail__num">03</span><span class="rail__label">Toolkit</span>
+          <span class="rail__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="rail__item" data-rail="contact" href="#/contact">
+          <span class="rail__num">04</span><span class="rail__label">Contact</span>
+          <span class="rail__arrow" aria-hidden="true">→</span>
+        </a>
+      </nav>
+
+      <div class="rail__foot">
+        <p class="rail__rev">This is my website.</p>
+      </div>
+    </header>
+
+    <div class="stage">
+      <div class="mbar">
+        <a class="mbar__brand" href="#/about">
+          <span class="mbar__mark">KM</span>
+          <span class="mbar__file">PORTFOLIO</span>
+        </a>
+        <button class="mbar__toggle" type="button" aria-expanded="false" aria-controls="mnav">
+          <span>Index</span>
+          <span class="mbar__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav class="mnav" id="mnav" hidden aria-label="Dossier index, mobile">
+        <a data-rail="about" href="#/about"><span>01</span>About<span aria-hidden="true">→</span></a>
+        <a data-rail="work" href="#/work"><span>02</span>Portfolio<span aria-hidden="true">→</span></a>
+        <a data-rail="toolkit" href="#/toolkit"><span>03</span>Toolkit<span aria-hidden="true">→</span></a>
+        <a data-rail="contact" href="#/contact"><span>04</span>Contact<span aria-hidden="true">→</span></a>
+        <p class="mnav__meta">This is my website.</p>
+      </nav>
+
+      <main id="main" tabindex="-1">
+        <canvas class="petrol-canvas" id="petrol-canvas" aria-hidden="true"></canvas>
+        <section class="view" data-view="about" hidden></section>
+        <section class="view" data-view="work" hidden></section>
+        <section class="view" data-view="toolkit" hidden></section>
+        <section class="view" data-view="contact" hidden></section>
+      </main>
+
+      <footer class="foot" id="site-foot"></footer>
+    </div>
+  </div>
+
+
+  <script src="../vendor/gsap.min.js"></script>
+  <script src="../shared/content.js"></script>
+  <script src="./content.js?v=3"></script>
+  <script src="../shared/proto.js"></script>
+  <script src="./script.js?v=7"></script>
+  <script src="./petrol-field.js?v=2"></script>
+</body>
+</html>

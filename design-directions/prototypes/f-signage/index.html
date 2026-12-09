@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>About — Kwabena Manu</title>
+  <meta name="description" content="Kwabena Manu is a full-stack software engineer based in Accra, Ghana.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="grid" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <header class="masthead" id="top">
+    <div class="masthead__meta">
+      <p class="masthead__brand">
+        <a href="#/about"><span class="brand-mark" aria-hidden="true">KM</span><span class="brand-text" data-site="name">Kwabena Manu</span></a>
+      </p>
+      <p class="masthead__role"><span data-site="role">Full-stack software engineer</span> · <span data-site="location">Accra, Ghana</span></p>
+      <p class="masthead__index" aria-hidden="true">Portfolio 001</p>
+    </div>
+    <div class="masthead__row">
+      <p class="masthead__tagline">Builds the whole thing — front, back, shipped.</p>
+      <nav class="nav" aria-label="Primary">
+        <a href="#/about" data-nav="about"><span aria-hidden="true">01</span>About</a>
+        <a href="#/work" data-nav="work"><span aria-hidden="true">02</span>Work</a>
+        <a href="#/contact" data-nav="contact"><span aria-hidden="true">03</span>Contact</a>
+      </nav>
+      <p class="masthead__status"><span class="dot" aria-hidden="true"></span><span data-site="availability">Open to senior roles</span></p>
+      <button class="masthead__menu" type="button" aria-expanded="false" aria-controls="mobile-menu"><span>Menu</span><span class="masthead__menu-icon" aria-hidden="true">+</span></button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="mobile-menu__nav" aria-label="Mobile">
+      <a href="#/about" data-nav="about">About<span aria-hidden="true">01</span></a>
+      <a href="#/work" data-nav="work">Work<span aria-hidden="true">02</span></a>
+      <a href="#/contact" data-nav="contact">Contact<span aria-hidden="true">03</span></a>
+    </nav>
+    <div class="mobile-menu__meta">
+      <div>
+        <p class="mobile-menu__label">Availability</p>
+        <p data-site="availability">Open to senior roles</p>
+      </div>
+      <div>
+        <p class="mobile-menu__label">Location</p>
+        <p data-site="location">Accra, Ghana</p>
+      </div>
+      <div>
+        <p class="mobile-menu__label">Email</p>
+        <p><a href="mailto:kobbykmanu7@gmail.com" data-site="email">kobbykmanu7@gmail.com</a></p>
+      </div>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <section class="view" data-view="about" aria-labelledby="about-title"></section>
+    <section class="view" data-view="work" aria-labelledby="work-title"></section>
+    <section class="view" data-view="contact" aria-labelledby="contact-title"></section>
+  </main>
+
+  <footer class="footer" id="site-foot"></footer>
+
+  <script src="../vendor/gsap.min.js"></script>
+  <script src="../shared/content.js"></script>
+  <script src="../shared/proto.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kwabena Manu — Enamel</title>
+  <meta name="description" content="Kwabena Manu, full-stack software engineer in Accra. A cream enamel sign with a hard cobalt shadow, set on oxblood.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <p class="topbar__left" data-top-left></p>
+    <p class="topbar__right"><span data-top-right></span><span class="topbar__reg" aria-hidden="true">+</span></p>
+  </header>
+
+  <div class="stage">
+    <div class="sign" id="sign">
+      <header class="sign__head">
+        <a class="sign__brand" href="#/about" aria-label="Kwabena Manu — home">
+          <span class="sign__mono" data-brand-mono>KM</span>
+          <span class="sign__name"><span data-brand-name>Kwabena Manu</span><small data-brand-role>Full-stack software engineer</small></span>
+        </a>
+
+        <nav class="sign__nav" id="site-nav" aria-label="Sections">
+          <a href="#/about" data-route="about">About</a>
+          <a href="#/work" data-route="work">Portfolio</a>
+          <a href="#/contact" data-route="contact">Contact</a>
+        </nav>
+
+        <button class="sign__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+
+        <p class="sign__issue" data-issue></p>
+      </header>
+
+      <main class="sign__main" id="main" tabindex="-1">
+        <div id="view"></div>
+      </main>
+
+      <footer class="sign__foot" id="foot"></footer>
+    </div>
+
+    <p class="stage__caption" aria-hidden="true">A printed sign for a working engineer — Accra, Ghana</p>
+  </div>
+
+  <script src="../vendor/gsap.min.js"></script>
+  <script src="../shared/content.js"></script>
+  <script src="../shared/proto.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

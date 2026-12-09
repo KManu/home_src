@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kwabena Manu — Instrument</title>
+  <meta name="description" content="Kwabena Manu, full-stack software engineer in Accra. A machined faceplate with four switches, one amber LED and a work log.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="bench">
+    <header class="bench__top">
+      <p class="bench__brand">Kwabena Manu <span>/</span> Instruments</p>
+      <p class="bench__meta" data-bench-meta></p>
+    </header>
+
+    <section class="unit" aria-label="Instrument faceplate">
+      <span class="screw screw--tl" aria-hidden="true"></span>
+      <span class="screw screw--tr" aria-hidden="true"></span>
+      <span class="screw screw--bl" aria-hidden="true"></span>
+      <span class="screw screw--br" aria-hidden="true"></span>
+
+      <header class="unit__head">
+        <div class="unit__id">
+          <p class="etch">Full-stack software engineer — Accra, Ghana</p>
+          <p class="unit__model">KM<span>—01</span></p>
+        </div>
+        <div class="unit__status">
+          <p class="unit__ledrow">
+            <span class="led" id="led" aria-hidden="true"></span>
+            <span class="etch" id="led-label">Active / About</span>
+          </p>
+          <p class="etch" data-serial>SER. NO. KM-2026-09</p>
+        </div>
+      </header>
+
+      <div class="unit__controls">
+        <nav class="switches" id="switches" aria-label="Panels">
+          <a class="switch" href="#/about" data-route="about"><span class="switch__n" aria-hidden="true">01</span>About</a>
+          <a class="switch" href="#/work" data-route="work"><span class="switch__n" aria-hidden="true">02</span>Work</a>
+          <a class="switch" href="#/toolkit" data-route="toolkit"><span class="switch__n" aria-hidden="true">03</span>Toolkit</a>
+          <a class="switch" href="#/contact" data-route="contact"><span class="switch__n" aria-hidden="true">04</span>Contact</a>
+        </nav>
+        <div class="vents" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="etch unit__ch" aria-hidden="true">04 CH / SER. KM-01</p>
+      </div>
+
+      <main class="unit__panel" id="main" tabindex="-1">
+        <div id="view"></div>
+      </main>
+
+      <footer class="unit__foot" id="foot"></footer>
+    </section>
+
+    <p class="bench__caption etch" aria-hidden="true">KM-01 · Four channels · No images, no photographs</p>
+  </div>
+
+  <script src="../vendor/gsap.min.js"></script>
+  <script src="../shared/content.js"></script>
+  <script src="../shared/proto.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

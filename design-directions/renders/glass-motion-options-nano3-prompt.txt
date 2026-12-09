@@ -1,0 +1,14 @@
+A single square image: a 2x2 contact sheet, four equal square tiles in a strict 2 by 2 grid separated by thin dark gutters about 24 px wide, on a near-black page. All four tiles show the SAME page design with IDENTICAL composition, identical layout, identical type and identical content across the four tiles. Only the glass treatment on the page changes between tiles. The page is the chosen E x G hybrid: a graphite dossier left rail with ONE full-height smoked-glass pane over a deep petrol green-teal field. No photographs anywhere, no nebula, no people, no photography of any kind, no browser chrome, no device frames, no title band, no extra styles, no nine-grid, no collage.
+
+THE SHARED PAGE, identical in every tile:
+- Left rail about 28% of the tile width, graphite #080b0b: "KM" wordmark at the top, "PORTFOLIO 2026" underneath it, then the nav items listed vertically lower down as "01 About", "02 Work", "03 Toolkit", "04 Contact"; a hairline vertical divider; quiet off-white type, one muted copper accent line.
+- Right 72%: a fine engineering grid faintly visible, quiet off-white type with "Kwabena Manu." as a modest heading (NOT giant), "Full-Stack Software Engineer" below it, "About / Portfolio" small, and short thin placeholder bars for body copy. A deep petrol green-teal field (#0b2b26) sits behind ONE full-height smoked-glass pane; muted copper accent hairlines. No email callout, no slogan, no bright gradients, no neon, no glow.
+
+In the top-left corner of each tile, a small clean white uppercase sans-serif label, exactly: "A · SHEEN", "B · POINTER", "C · FIELD DRIFT", "D · STATIC". Small and legible; no other invented words on the sheet.
+
+Tile A, top-left, label "A · SHEEN": identical page; the glass carries a soft diagonal white specular band crossing the upper-left area at only 2 to 4 percent opacity, with one thin arrow lying along the band, reading as a slow travelling highlight.
+Tile B, top-right, label "B · POINTER": identical page; a small soft sheen around a subtle cursor arrow on the glass with a short dotted path behind it, reading as pointer or scroll driven.
+Tile C, bottom-left, label "C · FIELD DRIFT": identical page; the petrol field behind the glass is visibly marbled with soft green and rust drifting forms plus faint curved arrows, reading as the field moving under the glass.
+Tile D, bottom-right, label "D · STATIC": identical page; the current static glass, flat petrol field, no sheen, no arrows.
+
+Strict 2x2 grid with four tiles only. Same person, same content, same small labels in every tile; short thin placeholder bars for body copy, never paragraphs. All four tiles must feel equally quiet and restrained; no giant type, no bright gradients, no lens flare, no glow. Crisp flat print-quality contact sheet, sharp edges, high resolution 2048x2048.

@@ -1,0 +1,22 @@
+A single square image: a 3x3 contact sheet of nine portfolio page treatments, nine equal tiles in a strict 3 by 3 grid separated by thin near-black gutters about 24 px wide. Each tile is a cropped portfolio hero/about composition, not a full website screenshot.
+
+THE DEFINING CONTRAST: only the top row (tiles A, B, C) uses photography. The entire middle row (D, E, F) and bottom row (G, H, I) are 100% PHOTO-FREE: no photographs, no image placeholders, no empty picture rectangles, no framed plates, no nebula imagery, no thumbnails, no people. D through I are pure typography, rules, grids, colour fields and material surfaces. The only photographic content anywhere in the image is in tiles A, B and C. Do not add a collage, strip or extra photo anywhere else.
+
+Every tile shows the SAME fictional person and SAME content: "Kwabena Manu", Full-Stack Software Engineer, nav "About / Portfolio". Use only short placeholder text (2 to 4 words per line) and thin grey bars for body copy: no invented paragraphs, no client logos, no photographs of people. In the top-left corner of each tile put a tiny crisp white uppercase sans-serif label, exactly: "A Matte", "B Observatory", "C Quiet side", "D Ledger", "E Dossier", "F Signage", "G Vitrine", "H Enamel", "I Instrument". Labels small but perfectly legible. Crisp graphic-design contact sheet, sharp edges, flat print quality, even lighting. No overall title or intro band, no browser chrome, no device frames, no floating glass cards except the specified panes, no neon, no purple AI glow, no lens flares, no 3D cubes, no glowing outlines, no random gradients, no watermark.
+
+TOP ROW (photographic):
+A Matte - near-black #06080c tile, thin hairline top bar with the name and nav, generous empty negative space, a centred small 16:9 framed plate holding a deep-space nebula photograph captioned "Lion Nebula", one tiny amber #ffc857 accent dot and one short amber rule, calm and restrained.
+B Observatory - a full-bleed deep-space panorama of an orange and blue nebula fills the top 60% of the tile, a small solid opaque dark caption pill sits on the image, an opaque near-black reading sheet overlaps the lower 45% with the name and short placeholder lines, cinematic but restrained.
+C Quiet side - a fixed near-black sidebar about 30% of the tile width with "Hi." in large white and "Kwabena Manu" below it, to the right a large opaque dark reading panel over a very dim starfield plus a small framed nebula plate, no glass, no blur.
+
+MIDDLE ROW (absolutely NO photography or image placeholders):
+D Ledger - warm cream #f3ede2 paper tile with NO photograph and NO plate: serif display name "Kwabena Manu", thin rust #a9432c rules and one rust accent, two-column document layout, a numbered work list "01 02 03 04" with short placeholder bars, uncoated printed paper texture, matte, not glowing.
+E Dossier - graphite #080b0b tile with NO photograph and NO plate: a narrow 22% left index rail of mono labels that read exactly "01 About", "02 Work", "03 Contact", "04 Toolkit" and nothing else, a faint engineering grid, a dense work table with empty placeholder rows and mono numbering, one smoked-glass reading pane over a muted petrol-teal field, file-like document, typography only.
+F Signage - warm white #f6f4ef tile with NO photograph and NO plate: a faint 12-column hairline grid, huge black grotesk display name, one large red #e23b2e numeral "01", broadsheet rules and short placeholder bars, completely flat, no shadows.
+
+BOTTOM ROW (absolutely NO photography or image placeholders):
+G Vitrine - a deep petrol-teal field with NO photograph: one full-height smoked-glass plane over the field, a thin muted copper accent line, small quiet typography with the name, role and nav, no image and no plate.
+H Enamel - oxblood #6d211f field with NO photograph: a cream #f2e6cf enamel sign plate with a 3 px black border and a hard cobalt-blue offset shadow, black type with the name, role and nav, short placeholder bars, printed enamel signage character, flat, type and rules only.
+I Instrument - brushed steel field with NO photograph: a dark machined metal faceplate with four small screws in the corners, etched mono labels and fine tick marks, a single tiny amber LED dot, the name, role and nav etched in, precision instrument-panel feel, no image and no plate.
+
+All nine tiles show the same person, same content and same hierarchy; only the design language changes. Nine tiles only, one strict 3x3 grid, consistent scale, crisp straight gutters, high resolution 2048x2048.
