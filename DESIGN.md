@@ -376,8 +376,8 @@ single decoded still behind the shell.
 - **Credits** - NASA/ESA/CSA James Webb Space Telescope, with Chandra data where
   credited; each entry carries a `credit` field. Check NASA's media usage policy
   before re-publishing.
-- **Reduced motion** - the photo is already a still; the global rule still clamps
-  the starfield and UI transitions.
+- **Reduced motion** - the photo is already a still; only the starfield stops
+  and the page transition collapses to a short cross-fade.
 - **Changing the pool** - edit `BACKDROPS`, keep the filename convention and both
   crops so the `<picture>` contract holds, and re-run the contrast check.
 
@@ -386,12 +386,17 @@ single decoded still behind the shell.
 `provideRouter(routes, withViewTransitions())` in `src/app/app.config.ts` wraps
 each navigation in a View Transition.
 
-- `.app-backdrop` and `.app-toolbar` carry `view-transition-name`s and
-  `::view-transition-*-<name>` is set to `animation: none`, so the chrome and
-  the scene stay put while only the page content cross-fades.
-- Root: old state 220ms `vt-page-out` (fade out and 14px rise), new state
-  420ms `vt-page-in` (fade in from 24px, expo-out). Both animate
-  `transform`/`opacity` only.
+- `.app-backdrop`, `.app-toolbar` and `.app-sidenav` carry
+  `view-transition-name`s and `::view-transition-*-<name>` is set to
+  `animation: none`, so the scene, toolbar and sidebar are photographed once and
+  held perfectly still.
+- Only `.app-main` (`view-transition-name: app-page`) animates, which is what
+  makes a navigation read as "the central content changed" rather than a whole
+  page reload.
+- Old page: 160ms `vt-page-out` - fades out, lifts 8px and softens with a 2px
+  blur. New page: 360ms `vt-page-in` with a 40ms delay and a ~30% invisible
+  lead-in, then an expo-out rise from 18px. The lead-in exists to stop the two
+  pages ghosting over each other mid-fade.
 - Reduced motion keeps the transition but makes it a pure cross-fade: 120ms
   out, 180ms in, no movement.
 - Browsers without the View Transitions API fall back to a `page-enter`

@@ -79,6 +79,8 @@
     inset 0 1px 0 var(--glass-highlight);
   backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane));
   -webkit-backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane));
+  /* Named so route changes photograph the sidebar once and leave it alone. */
+  view-transition-name: app-sidenav;
 }
 
 .app-sidenav.mat-drawer-side {
@@ -219,6 +221,8 @@
 
 .app-main {
   min-height: calc(100% - var(--header-height));
+  /* The only thing that animates during a route change. */
+  view-transition-name: app-page;
 }
 
 /* The skip link focuses <main> programmatically; no ring around the page. */

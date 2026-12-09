@@ -394,16 +394,23 @@ mat-divider {
   --scene-wash: rgba(38, 18, 38, 0.34);
 }
 
-/* Route transitions: Angular's withViewTransitions() starts a cross-fade per
-   navigation. The backdrop and toolbar carry their own view-transition-name so
-   they stay put while only the page content moves. The outgoing page clears
-   quickly, the incoming one settles in with an expo-out rise. */
-::view-transition-old(root) {
-  animation: 220ms cubic-bezier(0.4, 0, 1, 1) both vt-page-out;
+/* Route transitions: only the routed page animates. The backdrop, toolbar and
+   sidebar each carry a view-transition-name, so the browser lifts them out of
+   the root snapshot and holds them still while the central content changes. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
 
-::view-transition-new(root) {
-  animation: 420ms cubic-bezier(0.16, 1, 0.3, 1) both vt-page-in;
+::view-transition-old(app-page) {
+  animation: 160ms cubic-bezier(0.4, 0, 1, 1) both vt-page-out;
+}
+
+/* 40ms delay + a short invisible lead-in keeps the old and new pages from
+   ghosting over each other: the page clears, then the next one rises. */
+::view-transition-new(app-page) {
+  animation: 360ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both vt-page-in;
 }
 
 ::view-transition-old(app-backdrop),
@@ -411,21 +418,34 @@ mat-divider {
 ::view-transition-group(app-backdrop),
 ::view-transition-old(app-toolbar),
 ::view-transition-new(app-toolbar),
-::view-transition-group(app-toolbar) {
+::view-transition-group(app-toolbar),
+::view-transition-old(app-sidenav),
+::view-transition-new(app-sidenav),
+::view-transition-group(app-sidenav) {
   animation: none;
 }
 
 @keyframes vt-page-out {
   to {
     opacity: 0;
-    transform: translateY(-14px) scale(0.992);
+    transform: translateY(-8px) scale(0.997);
+    filter: blur(2px);
   }
 }
 
 @keyframes vt-page-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(24px) scale(0.996);
+    transform: translateY(18px) scale(0.994);
+  }
+
+  30% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -449,11 +469,11 @@ mat-divider {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root) {
+  ::view-transition-old(app-page) {
     animation: 120ms ease both vt-page-fade-out;
   }
 
-  ::view-transition-new(root) {
+  ::view-transition-new(app-page) {
     animation: 180ms ease both vt-page-fade-in;
   }
 }
