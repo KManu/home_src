@@ -65,6 +65,7 @@
 
     <main id="main" #pane tabindex="-1">
       <canvas id="field" #field class="petrol-canvas" aria-hidden="true"></canvas>
+      <span #sweep class="scanline" aria-hidden="true"></span>
 
       <div class="view" #view>
         <header class="view-top">
@@ -72,10 +73,10 @@
             <span class="micro">{{ chrome().number }} / {{ chrome().label }}</span>
             <span class="view-head__meta">{{ chrome().meta }}</span>
           </div>
-          <h1 class="dossier-h1">{{ chrome().heading }}</h1>
+          <h1 #title class="dossier-h1">{{ chrome().heading }}</h1>
         </header>
 
-        <div class="view-body">
+        <div class="view-body" #pageBody>
           <router-outlet />
         </div>
       </div>

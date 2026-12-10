@@ -397,14 +397,18 @@ app-root {
   z-index: 8;
   margin: 0 calc(-1 * var(--page-pad));
   padding: clamp(30px, 5vw, 72px) var(--page-pad) 10px;
+  /* Smoked glass: a translucent graphite tint over a heavy blur. The tint is
+     denser at the top where the header text sits and softens toward the bottom
+     edge; the blur is what keeps scrolled copy from reading through. */
   background: linear-gradient(
     180deg,
-    rgba(7, 11, 11, 0.985) 0%,
-    rgba(7, 11, 11, 0.985) 82%,
-    rgba(7, 11, 11, 0.97) 100%
+    rgba(7, 11, 11, 0.7) 0%,
+    rgba(7, 11, 11, 0.66) 62%,
+    rgba(7, 11, 11, 0.54) 100%
   );
-  -webkit-backdrop-filter: blur(8px) saturate(1.08);
-  backdrop-filter: blur(8px) saturate(1.08);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: inset 0 -1px 0 rgba(230, 227, 220, 0.07);
 }
 
 .view-head {
@@ -592,22 +596,24 @@ app-contact {
   grid-template-columns: 120px minmax(0, 1fr);
   gap: 20px;
   align-items: baseline;
-  padding: 12px 0;
+  padding: 15px 0;
   border-bottom: 1px solid var(--line-soft);
 }
 
 .contact-list dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  line-height: 1.6;
-  letter-spacing: 0.14em;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .contact-list dd {
-  font-size: 14px;
-  line-height: 1.5;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .contact-list a {
@@ -619,6 +625,13 @@ app-contact {
 .contact-list a:hover,
 .contact-list a:focus-visible {
   border-bottom-color: var(--signal);
+}
+
+/* The contact email stays a plain, normal-sized link: no display type, no
+   copper highlight, just the standard link treatment. */
+.contact-list a[href^='mailto:'] {
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 /* --------------------------------------------------------------------------
@@ -633,9 +646,24 @@ app-contact {
   line-height: 1.7;
 }
 
-.work-list {
-  margin-top: clamp(18px, 2.4vw, 26px);
+.work-index {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) minmax(0, 1.05fr) 2.2rem;
+  gap: clamp(12px, 2vw, 30px);
+  margin-top: clamp(20px, 2.8vw, 30px);
+  padding: 12px 0 9px;
   border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.work-list {
+  margin-top: 0;
 }
 
 .work-item {
@@ -666,6 +694,7 @@ app-contact {
 
 .work-item.is-active .work-row {
   background: var(--bg-raised);
+  box-shadow: inset 2px 0 0 var(--signal);
 }
 
 .work-row__num {
@@ -676,11 +705,32 @@ app-contact {
   color: var(--dim);
 }
 
+.work-row__project {
+  display: block;
+  min-width: 0;
+}
+
 .work-row__title {
+  display: block;
   font-size: clamp(1rem, 1.3vw, 1.14rem);
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: -0.012em;
+}
+
+/* One-line verbatim preview of the project description, so the file reads as
+   a populated index rather than nine bare titles. The full copy lives in the
+   expanded panel; the preview is decorative for assistive tech. */
+.work-row__short {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  max-width: 54ch;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
 }
 
 .work-row__stack {
@@ -856,7 +906,9 @@ app-contact {
     height: 60px;
     padding: 0 20px;
     border-bottom: 1px solid var(--line);
-    background: rgba(9, 13, 12, 0.94);
+    background: rgba(9, 13, 12, 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
   }
 
   .mbar__brand {
@@ -1032,9 +1084,20 @@ app-contact {
     grid-row: 1 / span 2;
   }
 
-  .work-row__title {
+  .work-row__project {
     grid-row: 1;
     grid-column: 2;
+  }
+
+  .work-row__short {
+    -webkit-line-clamp: 2;
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .work-index {
+    display: none;
   }
 
   .work-row__stack {
@@ -1082,5 +1145,40 @@ app-contact {
   .acc__link,
   .foot__links a {
     transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Route change marker
+   The routed page itself is animated with the Web Animations API from
+   AppComponent, so the shell never moves. This single copper line sweeps down
+   the glass to mark the reveal.
+   -------------------------------------------------------------------------- */
+
+/* One copper instrument sweep across the glass per route change. */
+.scanline {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(176, 122, 98, 0.65) 22%,
+    rgba(230, 227, 220, 0.42) 50%,
+    rgba(176, 122, 98, 0.65) 78%,
+    transparent
+  );
+  box-shadow: 0 0 14px rgba(176, 122, 98, 0.22);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline {
+    display: none;
   }
 }

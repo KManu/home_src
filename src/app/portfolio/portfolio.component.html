@@ -7,6 +7,13 @@
     <span class="section-head__rule" aria-hidden="true"></span>
   </div>
 
+  <div class="work-index" aria-hidden="true">
+    <span>No.</span>
+    <span>Project</span>
+    <span>Stack</span>
+    <span></span>
+  </div>
+
   <ol class="work-list">
     @for (project of projects; track project.name; let i = $index) {
       <li class="work-item" [class.is-active]="openIndex() === i">
@@ -19,7 +26,10 @@
           (click)="toggle(i)"
         >
           <span class="work-row__num">{{ (i + 1).toString().padStart(2, '0') }}</span>
-          <span class="work-row__title">{{ project.name }}</span>
+          <span class="work-row__project">
+            <span class="work-row__title">{{ project.name }}</span>
+            <span class="work-row__short" aria-hidden="true">{{ shortOf(project) }}</span>
+          </span>
           <span class="work-row__stack">{{ project.stack.join(' · ') }}</span>
           <span class="work-row__arrow" aria-hidden="true">
             <span class="work-row__plus">+</span>

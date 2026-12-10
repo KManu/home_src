@@ -56,6 +56,15 @@ export class AppComponent implements OnDestroy {
   @ViewChild('menuToggle')
   private menuToggleRef?: ElementRef<HTMLButtonElement>;
 
+  @ViewChild('sweep')
+  private sweepRef?: ElementRef<HTMLElement>;
+
+  @ViewChild('pageBody')
+  private pageBodyRef?: ElementRef<HTMLElement>;
+
+  @ViewChild('title')
+  private titleRef?: ElementRef<HTMLElement>;
+
   readonly navItems = NAV_ITEMS;
   readonly site = SITE;
   readonly emailHref = EMAIL_HREF;
@@ -64,6 +73,9 @@ export class AppComponent implements OnDestroy {
 
   private readonly navigations: Subscription;
   private field: PetrolField | null = null;
+  private readonly reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  );
 
   constructor() {
     this.navigations = this.router.events
@@ -121,6 +133,65 @@ export class AppComponent implements OnDestroy {
     this.syncChrome();
     this.closeMenu();
     this.viewRef.nativeElement.scrollTop = 0;
+    this.playPageIntro();
+  }
+
+  /**
+   * Route change animation. Only the routed page moves — the shell (rail,
+   * field, sticky header, footer) never shifts or remounts. The incoming page
+   * wipes down from the top while drifting up and fading in, with a single
+   * copper scanline marking the reveal. Skipped under reduced motion, where
+   * the swap is instant.
+   */
+  private playPageIntro(): void {
+    if (this.reducedMotion.matches) {
+      return;
+    }
+
+    const body = this.pageBodyRef?.nativeElement;
+    if (body) {
+      body.getAnimations().forEach((animation) => animation.cancel());
+      body.animate(
+        [
+          {
+            opacity: 0,
+            transform: 'translateY(14px)',
+            clipPath: 'inset(0 0 14% 0)'
+          },
+          { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0 0 0)' }
+        ],
+        { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+
+    const title = this.titleRef?.nativeElement;
+    if (title) {
+      title.getAnimations().forEach((animation) => animation.cancel());
+      title.animate(
+        [
+          { opacity: 0.35, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+
+    const sweep = this.sweepRef?.nativeElement;
+    if (!sweep) {
+      return;
+    }
+
+    sweep.getAnimations().forEach((animation) => animation.cancel());
+    const distance = this.paneRef.nativeElement.clientHeight + 2;
+    sweep.animate(
+      [
+        { transform: 'translateY(-1px)', opacity: 0 },
+        { opacity: 0.85, offset: 0.08 },
+        { opacity: 0.85, offset: 0.72 },
+        { transform: `translateY(${distance}px)`, opacity: 0 }
+      ],
+      { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
   }
 
   private syncChrome(): void {

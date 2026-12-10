@@ -8,7 +8,7 @@ import {
   signal
 } from '@angular/core';
 
-import { PROJECTS, SITE } from '../content/site-content';
+import { PROJECTS, Project, SITE } from '../content/site-content';
 
 const OPEN_MS = 340;
 const CLOSE_MS = 240;
@@ -36,6 +36,16 @@ export class PortfolioComponent {
   readonly projects = PROJECTS;
   readonly workLead = SITE.workLead;
   readonly openIndex = signal<number | null>(null);
+
+  /**
+   * Compact row preview: the first sentence of the project's real description,
+   * verbatim. Keeps the index from reading as nine bare titles while the full
+   * copy stays in the expanded panel.
+   */
+  shortOf(project: Project): string {
+    const sentence = /^(.+?[.!?])(?:\s|$)/.exec(project.description);
+    return sentence ? sentence[1] : project.description;
+  }
 
   @ViewChildren('accWrap')
   private readonly wraps!: QueryList<ElementRef<HTMLElement>>;
