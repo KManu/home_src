@@ -4,21 +4,27 @@ Status: active. This document is the source of truth for the visual system and
 the application shell. Pages, components and future work build on the tokens and
 primitives defined here; when in doubt, use a token instead of a literal value.
 
-Stack in one line: Angular 17 standalone components, Angular Material 17 (dark
-prebuilt theme), Tailwind 3 for utility escape hatches, plain CSS for the system.
+Stack in one line: Angular 17 standalone components (signals, Web Animations API
+for structural motion, one WebGL1 canvas field for the background, CSS
+transitions for hover/focus), plain CSS in
+`src/styles.css`. Tailwind and Angular Material remain installed as legacy
+dependencies but the current shell does not use their components or themes.
 
 ## Goals
 
-- Keep the site's identity: deep navy, soft glow, animated starfield, glass panes.
-- No page-level scroll. The shell is exactly one viewport tall; each pane owns
-  its own scrolling.
+- **Dossier on glass**: an index rail (the "E" file index) reading through one
+  smoked petrol pane (the "G" pane). Black/clay palette: near-black ground, bone
+  ink, muted sage grey, one clay signal mark. No navy, no amber, no starfield.
+- No page-level scroll. The shell is exactly one viewport tall; the routed
+  `.view` panel owns the only content scroll.
 - One token palette, one pane recipe, one page recipe. Pages should not invent
   colours, spacing or radii.
-- The overall aesthetic is **serenity**: quiet contrast, soft glass, and one
-  uniform spacing rhythm. Macro spacing is always the same step - page gutters,
-  pane padding and the gaps between panes all equal `--space-5` - so the page
-  reads as evenly spaced rather than hand-tuned.
+- Edited calm: generous fixed/fluid spacing, hairline rules, mono microtype
+  used as instrument labelling, one clay accent. Composition should look
+  deliberate at 1440px (hero has no accidental empty half).
 - Accessible by default: keyboard, focus, reduced motion, contrast, landmarks.
+- Content-bearing microtype has a **10px floor** and uses `--muted`, never
+  `--dim` (see Accessibility).
 - No new dependencies. Angular 17.0.x APIs only (no signal queries).
 
 ## Tokens
@@ -29,433 +35,406 @@ All tokens live on `:root` in `src/styles.css`.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--color-bg` | `#102027` | Base page colour |
-| `--color-bg-deep` | `#090a0f` | Radial gradient outer stop |
-| `--color-bg-glow` | `#1b2735` | Radial gradient inner stop |
-| `--color-surface` | `rgba(255, 255, 255, 0.07)` | Glass fill: panes, sidebar, pills |
-| `--color-surface-strong` | `rgba(255, 255, 255, 0.13)` | Active/hover fill |
-| `--color-surface-hover` | `rgba(255, 255, 255, 0.10)` | Hover wash, chips |
-| `--color-border` | `rgba(255, 255, 255, 0.16)` | Pane borders, dividers |
-| `--color-border-strong` | `rgba(255, 255, 255, 0.30)` | Hover borders |
-| `--color-chrome` | `rgba(13, 27, 33, 0.66)` | Sticky toolbar fill |
-| `--glass-sheen-start` | `rgba(255, 255, 255, 0.10)` | Panes: sheen top-left |
-| `--glass-sheen-end` | `rgba(255, 255, 255, 0.02)` | Panes: sheen bottom-right |
-| `--glass-highlight` | `rgba(255, 255, 255, 0.18)` | Panes: 1px inner top edge |
-| `--glass-base` | `rgba(7, 16, 23, 0.60)` | Panes: dark base tint under the frost |
-| `--glass-opaque` | `rgba(17, 31, 38, 0.94)` | `@supports` fallback fill |
-| `--scene-wash` | `rgba(9, 18, 26, 0.32)` | Wash over the backdrop photo; retinted by daypart |
-| `--color-text` | `#f5f7fa` | Body copy |
-| `--color-text-muted` | `rgba(245, 247, 250, 0.80)` | Secondary copy |
-| `--color-text-faint` | `rgba(245, 247, 250, 0.60)` | Metadata, external marks |
-| `--color-accent` | `#ffc857` | Eyebrows, links, active marker |
-| `--color-accent-contrast` | `#102027` | Text on accent (skip link) |
-| `--color-focus` | `#ffd166` | Focus ring |
-| `--color-scrim` | `rgba(5, 10, 14, 0.55)` | Drawer backdrop |
+| `--bg` | `#080b0b` | Base page colour, footer fill |
+| `--bg-raised` | `#0e1312` | Hover/active row wash |
+| `--bg-deep` | `#060808` | Skip link fill, deep ground |
+| `--ink` | `#e6e3dc` | Headings, body copy, link text |
+| `--muted` | `#9aa39e` | Secondary copy, all content-bearing micro labels |
+| `--dim` | `#6c7570` | Decorative glyphs only (arrows, non-essential marks) |
+| `--line` | `rgba(230, 227, 220, 0.11)` | Section rules, header underline, rails |
+| `--line-soft` | `rgba(230, 227, 220, 0.06)` | Row separators |
+| `--signal` | `#b07a62` | Active marker, numbers, arrows, hover accent, status dot |
+| `--rail-w` | `22%` | Desktop rail width |
+| `--rail-pad` | `clamp(18px, 2vw, 34px)` | Rail inline padding |
+| `--page-pad` | `clamp(24px, 4.8vw, 76px)` | View inline padding |
 
-Contrast is measured on rendered pixels, not on token maths: text is sampled over
-the brightest pixels of the space backdrop that sit behind the panes. Over the
-darkest 99% of pane pixels the copy measures body `--color-text` 8.4:1 and
-`--color-text-muted` 6.1:1; the worst single pane pixel still measures 6.4:1
-body and 4.8:1 muted, so both clear WCAG AA everywhere. `--color-text-faint`
-measures 3.2-3.8:1 and is therefore reserved for decorative marks - the
-external-link arrow - and is never used for body copy. If you need text on
-glass, use `--color-text` or `--color-text-muted`. Do not put muted text on
-`--color-accent`.
+`color-scheme: dark` is set on `:root`.
 
-`--color-accent` is safe on both glass and the plain backdrop (5.4:1 or better).
+Body background (pre-bootstrap + behind the shell) is a layered petrol/copper
+gradient:
 
-### Spacing
+```css
+radial-gradient(55% 60% at 84% 2%, rgba(66, 120, 104, 0.42), transparent 66%),
+radial-gradient(48% 52% at 8% 100%, rgba(115, 84, 68, 0.1), transparent 62%),
+linear-gradient(180deg, #0b1110 0%, #070909 78%)
+```
 
-`--space-1` .25rem, `--space-2` .5rem, `--space-3` .75rem, `--space-4` 1rem,
-`--space-5` 1.5rem, `--space-6` 2rem, `--space-7` 3rem, `--space-8` 4rem.
+The pane (`#main`) is a smoked glass surface: static petrol radial glows (deep
+green at 76% 18%, green at 20% 78%, a faint clay ember at 58% 72%) over a
+translucent green-black linear gradient and a hairline grid
+(`clamp(52px, 6.4vw, 88px)` cells), inset top/left highlight shadows, and
+`backdrop-filter: blur(18px) saturate(1.14)`. That glow layer is always present
+so browsers without WebGL still get the green light. When WebGL is available an
+animated canvas field (`.petrol-canvas`, `#field`, opacity 0 → 1 when the shell
+adds `.has-field`) paints on top of it beneath the content, with a `.scanline`
+sweep used as the route-change marker.
 
-Spacing is intentionally reduced to a few fixed roles so the site stays serene
-and evenly spaced. Nothing is fluid any more: the rhythm is the same from
-320px to 1920px.
+The field is a seeded **multi-cluster living-blob** shader, not a flat glow:
 
-| Role | Token | Value |
-| --- | --- | --- |
-| Page inline padding (`--gutter`) | `--space-5` | 24px |
-| Pane internal padding (`--pane-padding`) | `--space-5` | 24px |
-| Gap between panes / page sections (`.page` gap) | `--space-5` | 24px |
-| Gap between cards in a grid | `--space-5` | 24px |
-| Stacked copy inside a pane (`.pane__body`, card content) | `--space-4` | 16px |
-| Section heading to its content | `--space-4` | 16px |
-| Eyebrow / title / lede cluster | `--space-3` | 12px |
-| Tight label to value, meta marks | `--space-1` | 4px |
-
-Rules: use the scale, never raw px/rem for spacing; if a new gap is needed,
-reuse an existing role instead of inventing a value. Micro spacing (12px/16px)
-lives inside a component; macro spacing (24px) lives between components.
-`--space-6`+ is reserved for one-off editorial blocks, not the page shell.
+- Each cluster has two fused lobes plus one wanderer lobe, blended with
+  height-normalised smooth-min SDFs in a single FBO-free WebGL1 pass. Soft-min
+  fillets and domain warp make the silhouette stretch and pinch like a living
+  blob; it is not a set of independent circles.
+- Live visits pick N = 2–6 clusters from a visit nonce (sessionStorage) plus the
+  local date/hour, so the count and layout vary by visit and time of day. The
+  same tab keeps its field across route changes.
+- Review-only URL overrides `?motionSeed=<uint|text>` and
+  `?motionClusters=<2..6>` are never persisted and add no UI. The resolved
+  values are exposed as `data-field-*` on the canvas and on
+  `window.petrolFieldInfo`. A `motionSeed`-only URL derives the cluster count
+  from the seed alone, so it stays stable across reloads and local hours; the
+  normal live path still mixes in the visit nonce and date/hour.
+- Anchors come from a fixed, evenly spread template per N (2 = left/right pair
+  straddling mid-height so each blob spans two quadrants; 3 = triangle;
+  4 = quadrants; 5 = pentagon; 6 = hexagon) mapped in pane-area-normalised
+  coordinates so they stay area-even on any viewport aspect. Seeded mirroring,
+  ±8° rotation, jitter and a shuffled size rank keep layouts varied while
+  every template spans the pane.
+- Radii use descending weight sets (lead cluster to small bud, measured
+  ~1.5–1.8× main-lobe radius ratio), with seeded lobe shares and blend widths,
+  so clusters differ in size and character. Total body coverage is budgeted as
+  πΣr² = 0.24 / 0.29 / 0.32 / 0.335 / 0.36 for N = 2–6 on every viewport
+  aspect (pure-body coverage measured ~24–38% desktop and ~26–42% mobile;
+  the pixel threshold makes the mobile figure slightly higher) to keep text
+  legibility and avoid a wash-out.
+- Motion is pure function of shader time: 8–12 s breathing, 13–18 s sculpt /
+  wanderer events, 60–90 s slow drift, a calmer rest beat, and an ~1.8 s
+  entrance wake. Pointer drives a soft smooth-min lobe (light ~0.12 s, body
+  ~0.42 s trailing), velocity wakes stretch the field (~85 ms attack / ~0.85 s
+  release), clicks add a ~1.5 s bulge, scrolling adds stretch/parallax, route
+  changes add a decaying energy surge, and 24 s idle slows the clock and
+  amplitudes to 0.7×.
+- Dynamics are dt-corrected, the host rect is cached in resize (no layout reads
+  in pointermove/rAF), and DPR is capped at 1.35. The rAF loop skips frames
+  arriving less than ~22.2 ms after the last draw (≤45 fps ceiling; typically
+  ~30 fps on a 60 Hz display) and pauses while the document is hidden. Without
+  WebGL, or on context loss, it falls back to the CSS smoked-glass pane and
+  rebuilds on context restore; availability is published via
+  `petrol-field-state` on `window`/`document` and
+  `window.petrolFieldInfo.contextLost`. On context loss the canvas opacity is
+  cut immediately instead of fading, so a lost/white GL buffer never flashes
+  over the fallback pane.
+- Under `prefers-reduced-motion: reduce` the canvas draws one fully composed
+  static frame at shader time 40 s (well past the wake), on attach, resize and
+  preference flip; the route intro is skipped. Reduced motion registers no
+  review hook and shows no pause control.
+- While motion is allowed the field exposes `window.motionReviewSeek(ms, input?)`
+  for the DSH `motion-review` skill: the first call latches off the live loop,
+  resets dynamic state and draws the shader at that absolute time; repeated
+  calls are deterministic. Without `input` the frame is the neutral idle state;
+  an explicit input snapshot can set pointer/wake/click/route/scroll/quiet.
 
 ### Typography
 
 | Token | Value |
 | --- | --- |
-| `--font-sans` | `'Quicksand', 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif` |
-| `--text-xs` | .75rem |
-| `--text-sm` | .875rem |
-| `--text-base` | 1rem |
-| `--text-lg` | 1.125rem |
-| `--text-xl` | `clamp(1.25rem, 1.1rem + .6vw, 1.5rem)` |
-| `--text-2xl` | `clamp(1.5rem, 1.25rem + 1.1vw, 2rem)` |
-| `--text-3xl` | `clamp(1.875rem, 1.5rem + 1.7vw, 2.75rem)` |
-| `--leading-tight` | 1.15 |
-| `--leading-snug` | 1.35 |
-| `--leading-normal` | 1.6 |
-| `--tracking-wide` | .08em |
+| `--font-sans` | `'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif` |
+| `--font-mono` | `'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace` |
 
-Rules: headings use `--leading-tight`/`--leading-snug`; body copy uses
-`--leading-normal`; uppercase micro-labels use `--tracking-wide`. Copy fills the
-pane's content width — the pane's `--pane-padding` defines the measure, so do
-not add artificial `max-width`s to page copy. Fonts are loaded in
-`src/index.html` with `display=swap` and preconnect; there is no CSS `@import`
-for fonts.
+Fonts are loaded in `src/index.html` via Google Fonts with `display=swap` and
+preconnect (weights: IBM Plex Mono 400/500, Inter 400–700). No CSS `@import`.
+
+Scale and roles (fluid, in `styles.css`):
+
+| Role | Size | Notes |
+| --- | --- | --- |
+| `.dossier-h1` | `clamp(2.15rem, 3.7vw, 3.55rem)` | Pinned page title, weight 600, tracking −0.03em |
+| `.about__summary` | `clamp(1.1rem, 1.55vw, 1.32rem)` | Hero statement |
+| `.lede` | `clamp(1.05rem, 1.35vw, 1.24rem)` | Page lede, `--muted`, max 62ch |
+| Body copy | 15px / 1.78 | Bio, project body |
+| `.work-row__short` | 12.5px / 1.55 | Preview, 2-line clamp, `--muted` |
+| `.micro`, `.section-head__title` | 10.5px mono uppercase, tracking 0.16em / 0.13em | Page chrome, section labels |
+| `.view-head__meta` | 10px mono uppercase | Right-side meta |
+| `.work-index` | 10px mono uppercase, tracking 0.14em | NO. / PROJECT / STACK headers |
+| `.kit-row__items`, `.work-row__stack` | 11px / 10.5px mono uppercase | Skill lists, stacks |
+| `.contact-list dt`, `.about-meta dt` | 10–10.5px mono uppercase | Row labels |
+| Footer / mobile chrome | 10px mono uppercase | Links, role, meta |
+
+Rules: mono uppercase labels never drop below 10px for content; use `--muted`
+for them, `--dim` only for glyphs. `--signal` is reserved for numbers, active
+markers, arrows/links and hover states. Do not put `--muted` text on `--signal`.
 
 ### Radii, effects, layout
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--radius-sm` | 6px | Small controls |
-| `--radius-md` | 10px | Links, buttons |
-| `--radius-lg` | 16px | Nested panels |
-| `--radius-pane` | 20px | `.pane` |
-| `--radius-pill` | 999px | Chips, pill buttons |
-| `--blur-pane` | 12px | Pane/toolbar backdrop blur |
-| `--saturate-pane` | 1.35 | Backdrop saturation with the blur |
-| `--shadow-pane` | `0 18px 48px rgba(3, 7, 12, .55)` | Panes, sidebar |
-| `--shadow-raised` | `0 28px 72px rgba(3, 7, 12, .65)` | Overlays (reserved) |
-| `--ring-focus` | `0 0 0 3px rgba(255, 209, 102, .85)` | Focus halo (reserved) |
-| `--sidebar-width` | `clamp(260px, 26vw, 360px)` | Desktop drawer |
-| `--sidebar-width-mobile` | `min(86vw, 340px)` | Overlay drawer |
-| `--content-max` | 1120px | Page column |
-| `--header-height` | 3.5rem | Sticky toolbar |
-| `--gutter` | `--space-5` (24px) | Page inline padding |
-| `--pane-padding` | `--space-5` (24px) | Pane internals |
+The shell is square-cornered by design (no rounded cards): use hairline rules
+(`--line`, `--line-soft`) and a 2px clay mark for active state instead of
+borders and shadows. Only circles are round (`.status-dot`). Canvas/backdrop
+effects are limited to the `#main` glass recipe and the `.scanline` overlay.
+
+| Token / value | Use |
+| --- | --- |
+| `--rail-w` 22% / `--page-pad` `clamp(24px, 4.8vw, 76px)` | Shell geometry |
+| `.view` max-width `calc(1160px + var(--page-pad) * 2)` | Content column |
+| `--page-pad` horizontal padding | Page gutters |
+| Breakpoints | `900px` (rail → mobile bar), `520px` (head stacks) |
+| Route motion | WAAPI body 380ms, title 280ms, scanline 360ms; `cubic-bezier(0.22, 1, 0.36, 1)` |
+| Accordion motion | WAAPI height/opacity: open 340ms / close 240ms |
 
 ## Shell layout contract
 
 ```
-+----------------------------------------------------------+
-| app-root (100dvh, overflow hidden, isolation isolate)    |
-|                                                          |
-|  .app-backdrop (fixed, z 0, radial gradient + photo)       |
-|    .scene-photo (random still, wide or tall crop)          |
-|    .scene-scrim (navy wash + vignette)                     |
-|  #stars / #stars2 / #stars3  (fixed, z 0, pointer none)  |
-|                                                          |
-|  mat-sidenav-container (100%, transparent, z 1)          |
-|  +----------------+------------------------------------+ |
-|  | mat-sidenav    | mat-sidenav-content (ONLY scroller)| |
-|  | (self scroll)  | +--------------------------------+ | |
-|  |  sidebar menu  | | header.app-toolbar (sticky,30) | | |
-|  |                | +--------------------------------+ | |
-|  |  bio           | | main#main (router-outlet)       | | |
-|  |  nav links     | |   .page                         | | |
-|  |  divider       | |     .page-header                | | |
-|  |  social links  | |     .pane ...                   | | |
-|  |  easter egg    | |   (scrolls; body never does)    | | |
-|  +----------------+------------------------------------+ |
-+----------------------------------------------------------+
++----------------------------------------------------------------+
+| .frame (100dvh, overflow hidden)                               |
+| +----------------+---------------------------------------------+ |
+| | .rail (fixed)  | .stage (flex column, margin-left rail)     | |
+| |  KM / Portfolio| +-----------------------------------------+ | |
+| |  role          | | .mbar (mobile only, 60px)               | | |
+| |  nav: 01 About | +-----------------------------------------+ | |
+| |       02 Port. | | #main (flex 1, relative, overflow hidden)| | |
+| |       03 Toolk.| |   canvas.petrol-canvas / .scanline      | | |
+| |       04 Cont. | |   .view (absolute inset 0, overflow-y:  | | |
+| |                | |          auto — the content scroller)   | | |
+| |                | |     .view-top (sticky, smoked glass)    | | |
+| |                | |       .micro "01 / About" + meta        | | |
+| |                | |       h1.dossier-h1                     | | |
+| |                | |     .view-body (router-outlet)          | | |
+| |                | +-----------------------------------------+ | |
+| |                | | .foot (flex: none)                      | | |
+| +----------------+---------------------------------------------+ |
++----------------------------------------------------------------+
 ```
 
 Scroll ownership:
 
-- `html`, `body`, `app-root`: height 100%, `overflow: hidden`. The visible
-  background is `.app-backdrop` inside `app-root`; `<body>` repeats the same
-  gradient only as a pre-bootstrap fallback. No page scrollbars, ever.
-- `mat-sidenav-content` (Material `.mat-drawer-content`): the single content
-  scroll container (`overflow-y: auto`). It contains the sticky toolbar and
-  `<main id="main">`.
-- `mat-sidenav`: scrolls independently (`overflow-y: auto`); the menu keeps the
-  footer pinned with `margin-top: auto`; no `100vh` heights inside it.
-- Sticky toolbar: `position: sticky; top: 0; z-index: 30`, glass background,
-  1px bottom border; it stays put while `<main>` scrolls. It holds the menu
-  toggle (see below).
-- Menu toggle: one hamburger built from three CSS bars that morphs into a close
-  (X) in place - no icon swap, no second control. The same markup is used in
-  the toolbar and in the drawer, so open and close are the same affordance
-  moving with the sidebar instead of a button that disappears behind it.
-  - Mobile drawer open: the toolbar button fades out (and drops out of the tab
-    order) because the drawer covers that corner; the drawer renders its own
-    sticky close bar (`.app-sidenav__top`) at the top, above its scrolling nav.
-  - Mobile drawer closed / desktop: the toolbar button is the single toggle,
-    with `aria-expanded` and `aria-controls="snav"`.
-- Router `NavigationEnd`: mobile drawer closes; content scroll resets to top
-  (rAF, after the new view renders).
+- `html`, `body`, `app-root`, `.frame`: `overflow: hidden`, no page scroll.
+- `.view`: `position: absolute; inset: 0; overflow-y: auto` — the only content
+  scroll container; `overscroll-behavior: contain`; thin custom scrollbar.
+- `.view-top`: `position: sticky; top: 0` inside `.view`; smoked glass gradient
+  (`rgba(7,11,11,0.7 → 0.54)`) + `backdrop-filter: blur(22px) saturate(1.2)` so
+  scrolled copy never reads through the pinned title.
+- `.rail` is `position: fixed`, full height, independent of content scroll.
+- `.stage` is a flex column so `.foot` stays pinned at the bottom and `#main`
+  fills the remaining height.
+- Router `NavigationEnd`: mobile menu closes, `.view` returns to the top, and the
+  routed page intro plays from `AppComponent` (the shell never remounts; View
+  Transitions are not used because the transparent pane would double-expose
+  snapshots).
 
 Rule of thumb: exactly one scroll owner per axis. Pages must never set
 `height: 100vh`, `overflow: auto`, or nested scroll containers.
 
 ## Responsive rules
 
-- Breakpoint: `(max-width: 959px)` is mobile, via `BreakpointObserver` (CDK) and
-  one constant in `app.component.ts`; the same breakpoint is mirrored in the
-  shell SCSS.
-- Desktop (>= 960px): `mode="side"`, drawer open, no backdrop; sidebar width
-  `--sidebar-width`; content column max `--content-max`.
-- Mobile (< 960px): `mode="over"`, backdrop (`--color-scrim`), drawer starts
-  closed; the toolbar hamburger opens it; backdrop click and Escape close it;
-  width `--sidebar-width-mobile`. While the drawer is open it owns the close
-  control: a sticky close bar at the top of the drawer (hamburger morphed to X),
-  so the toggle is never painted behind the sidebar.
-- Breakpoint changes re-apply the default drawer state (desktop open, mobile
-  closed) and the mode changes without a reload.
-- No horizontal overflow from 320px to 1920px. Use `minmax(0, 1fr)` grid
-  columns, `min-width: 0` on flex children, and `overflow-wrap: anywhere` for
-  long words/links.
+- `@media (max-width: 900px)`: `.rail` hidden, `.stage` margin 0; `.mbar`
+  (60px bar with brand + Index toggle) appears, `.mnav` is a fixed dropdown
+  under it (top 60px, max-height `calc(100dvh - 60px)`, own scroll); `.view`
+  padding `0 20px 64px`; `.view-top` bleeds `-20px`; footer stacks to one
+  column; `.about__hero` and `.about__bio-grid` become single column;
+  `.kit-row` becomes `2.4rem | 1fr` with items under the title; `.work-row`
+  loses the stack column (num | project | arrow), `.work-index` hidden;
+  accordion indent `3.1rem`.
+- `@media (max-width: 520px)`: `.view-head` stacks (micro above meta,
+  meta left-aligned).
+- No horizontal overflow from 320px to 1920px: use `minmax(0, 1fr)`, `min-width:
+  0` on flex/grid children, and wrapping flex rows.
 
 ## Primitives
 
-### Page
+### Page anatomy
+
+The shell (`AppComponent`) owns the rail, mobile bar, pane, sticky page header
+and footer. **Page components render only the body sections** inside
+`.view-body` — do not add another `.view` or a page `<h1>`; the pinned header
+comes from `PAGES[pageId]` in `src/app/content/site-content.ts`
+(`number`, `label`, `heading`, `meta`).
+
+Section headings use the shared hairline marker:
 
 ```html
-<div class="page">
-  <header class="page-header">
-    <p class="eyebrow">Section</p>
-    <h1>Page title</h1>
-    <p>One-sentence lede.</p>
-  </header>
-  <section class="pane" aria-labelledby="x">
-    <div class="pane__header"><h2 id="x">Heading</h2></div>
-    <div class="pane__body">...</div>
-  </section>
+<div class="section-head">
+  <span class="section-head__num" aria-hidden="true">02</span>
+  <h2 class="section-head__title" id="about-bio-heading">A bit about me</h2>
+  <span class="section-head__rule" aria-hidden="true"></span>
 </div>
 ```
 
-`.page` owns max width, gutters and vertical rhythm (flex column, gap
-`--space-5`). `.pane` is the glass surface; `.pane__header` and `.pane__body`
-own the internal padding. Do not add padding to `.pane` itself, do not override
-its colours, and do not add a `<main>` in a page - the shell owns the one
-`<main id="main">` landmark.
+(`aria-labelledby` on the enclosing `<section>` points at the heading id.)
 
-`.page-header` owns the heading rhythm. `.eyebrow` is an accent uppercase label.
-`.chip` is a pill for short metadata (tech tags). `.visually-hidden` is the
-screen-reader-only utility.
+### About
 
-### Glass recipe
+- `.about__hero`: 2-column grid (`1.2fr / 0.8fr`) — left: `.about__summary`;
+  right: `.about-meta` fact sheet (`dt` label in mono + `dd` value). Rows:
+  Status (with `.status-dot`), Base, Experience. This deliberately fills the
+  right half of the hero at 1440px.
+- `.about__bio-grid`: two equal columns, each a `.about__bio-col` flex stack
+  (gap 18px). Left collects the intro paragraph + `.about__bio-degree` (a
+  top-ruled education fact); right holds the work paragraph. Balance the two
+  stacks when editing copy so neither column strands an orphan paragraph.
+- Tools are not shown on About; the full item lists and "Used in" lines live on
+  `/toolkit`, which remains linked from the primary navigation.
+- Find me: `.contact-list` with Portfolio (routerLink), LinkedIn, GitHub.
+  External links carry `.link-arrow` (↗) and a visually-hidden "(opens in a new
+  tab)"; internal links carry →.
 
-One recipe, defined once on `.pane` in `src/styles.css` and reused by the
-sidebar and toolbar:
+### Toolkit
 
-- tint: a dark base wash `--glass-base` (this is what keeps copy readable over
-  the bright parts of whichever backdrop photograph was drawn), then
-  `--color-surface` plus a `145deg` sheen from `--glass-sheen-start` to
-  `--glass-sheen-end`;
-- frosting: `backdrop-filter: blur(var(--blur-pane)) saturate(var(--saturate-pane))`;
-- edges: 1px `--color-border`, 1px inner top highlight `--glass-highlight`;
-- depth: `--shadow-pane` and `--radius-pane`.
+`.kit-list` > `.kit-row` grid: `3.4rem | 0.9fr | 1.5fr` — number, main column
+(`.kit-row__main` with title + `.kit-row__used`), and `.kit-row__items`
+mono skill list (11px, `--muted`).
 
-Frosting only samples what is painted inside the element's backdrop root, so the
-shell paints `.app-backdrop` (radial gradient + baked space scene) and the
-starfield layers inside `app-root`; `app-root`'s `isolation: isolate` makes that
-the backdrop root for every pane. `<body>` carries the same gradient only as a
-pre-bootstrap paint fallback.
+`.kit-row__used` ("Used in …") is **derived**, not authored: `ToolkitComponent`
+normalises each group's tool names into terms and matches them against
+`PROJECTS` stacks (prefix-tolerant for e.g. Node→NodeJS, Express→ExpressJS) and
+against project descriptions for unambiguous terms (≥4 chars, word-boundary,
+e.g. Cisco/Webex match Akkadian). It shows up to two project names plus
+`+N more`; the first two projects keep the page honest when copy changes.
 
-Rules: one blur radius for the whole site; never add a `backdrop-filter` to an
-ancestor of a pane (nested backdrop roots make the inner frost sample the wrong
-layer); do not raise the fill alpha to get "more glass" - lower the sheen or
-raise the blur instead. Browsers without `backdrop-filter` get the `@supports`
-fallback fill `--glass-opaque`, which keeps the text contrast unchanged.
+### Contact
 
-### Sidebar / navigation
+- `.contact-status`: availability line (`.contact-status__value` with
+  `.status-dot`) + `.contact-status__base` (mono, `--muted`), bounded by a
+  bottom rule. Copy comes from `SITE.availability` and `SITE.base` in
+  `site-content.ts` — edit them there, never inline.
+- `.contact-list`: `120px | 1fr` rows (`dt` mono uppercase, `dd` 15px). Email
+  stays normal-sized (14px) per its mailto rule; LinkedIn/GitHub get the arrow
+  affordance.
 
-`nav-content` (MenuComponent) renders a glass sidebar: bio block (visually
-heading-like `<p>` elements - pages own the document's single `<h1>`), divider,
-About/Portfolio router links, divider, LinkedIn/GitHub external links, and the
-easter-egg footer pinned to the bottom. Links use the global `.nav-link` class:
-44px minimum height, full width, hover wash, accent inset bar when active,
-`routerLinkActive` plus `ariaCurrentWhenActive="page"`. External links set
-`target="_blank" rel="noopener noreferrer"` and announce "opens in a new tab".
+### Portfolio
 
-### Disclosure card (Portfolio)
+- `.work-index`: static column headers (NO. / PROJECT / STACK) matching the
+  `.work-row` grid (`3.2rem | 1fr | 1.05fr | 2.2rem`), 10px mono `--muted`.
+- `.work-row`: whole-row button grid with `.work-row__num`, project block
+  (`.work-row__title` + `.work-row__short` + `.work-row__stack` + arrow/plus).
+  Hover/active wash is `--bg-raised`; the open row gets a 2px inset clay bar.
+- `.work-row__short`: **two-line** clamp and `shortOf()` truncates on a word
+  boundary (first sentence, `PREVIEW_MAX = 68` chars, trailing punctuation
+  stripped, appended `…`). Never rely on the CSS clamp to cut copy mid-word.
+- `.acc-wrap` height-animates with the Web Animations API; `.acc` has a clay
+  left rule, muted body copy (max 64ch) and a mono `.acc__link` with a
+  persistent clay underline. Only one panel open at a time; switching animates
+  close/open concurrently.
 
-Portfolio entries are `.pane` cards that collapse to a title bar and expand in
-place. Closed by default, several may be open at once, and the state is a
-signal (`Set<string>` of project names) - no Material expansion panel and no JS
-height measuring.
+### Links and affordance
 
-- Structure: `<article class="pane project-card">` > `<h3>` > native `<button
-  class="project-card__trigger">` (title + chevron), then the panel with
-  `role="region"`, `aria-labelledby` pointing at the trigger.
-- Motion: the panel is a CSS grid whose `grid-template-rows` animates `0fr` to
-  `1fr` over 260ms `cubic-bezier(.16, 1, .3, 1)` when opening, and back over
-  200ms `cubic-bezier(.32, .72, 0, 1)` when closing - opening settles softly,
-  closing feels decisive. The content lifts the last 8px over 300ms expo-out
-  and the chevron rotates 180deg in 200ms.
-- Reduced motion shortens the panel to 160ms and the content/chevron to 120ms
-  instead of removing them: a snap reads as a bug, a quick fade does not.
-- Collapsed state: `inert` on the panel (plus `min-height: 0; overflow: hidden`
-  on the inner wrapper) - the card is visually a title bar, and the hidden
-  content cannot receive focus, clicks or screen-reader navigation.
-- Do not use `display: none` or `visibility: hidden` for the closed panel: the
-  text should stay in the document for search engines and for the QA harness.
-- The card grid stays `repeat(auto-fill, minmax(min(100%, 280px), 1fr))` with
-  `align-items: start` so an expanded card grows only in its own track.
+In the dossier language a link is never bare text:
+
+- `.text-link` and `.contact-list a` show a quiet rest underline
+  (`rgba(230, 227, 220, 0.24–0.3)`), turn `--signal` on hover/focus, and carry
+  a mono `.link-arrow` (→ internal, ↗ external) that nudges 3px on hover.
+- External links open in a new tab with `rel="noopener noreferrer"` and a
+  visually-hidden "(opens in a new tab)".
+- `.foot__links a` carry a faint rest underline and clay hover.
+- The bio's `portfolio` link uses a solid clay underline.
+
+### Footer
+
+`.foot`: `26px var(--page-pad) 40px`, top rule, `--bg` fill. `.foot__inner`
+grid `1.2fr | 1fr | auto`: brand + mono role, else-elsewhere links (Email /
+LinkedIn / GitHub), right-aligned note. Brand name 15px/600; all mono meta 10px
+`--muted`. The note and, when the live WebGL field is present and reduced
+motion is not active, a compact `.foot__motion` button are stacked in
+`.foot__meta` (right-aligned on desktop, left-aligned in the mobile footer).
+The button is a plain action button whose accessible name is its action
+("Pause background" / "Resume background"); it has no `aria-pressed`, because
+the changing label already states what activating it will do. A drawn
+pause/play mark and the `.is-paused` class change with state (not colour
+alone), a fixed `min-width: 14.5em` keeps the footer steady across the label
+swap, and `@media (pointer: coarse)` raises its min-height to 44px while fine
+pointers keep 32px. Its state persists in localStorage
+(`dossier.backgroundPaused`). The button is hidden without a usable WebGL
+field (no WebGL, failed init, or WebGL context loss) and under
+`prefers-reduced-motion: reduce`, and returns when the field is available
+again or the preference flips back.
+
+## Motion
+
+- Route change (`AppComponent.playPageIntro`): WAAPI body fade/translate 380ms,
+  title 280ms, `.scanline` sweep 360ms; easing
+  `cubic-bezier(0.22, 1, 0.36, 1)`. Skipped when
+  `prefers-reduced-motion: reduce`.
+- Accordion (Portfolio): WAAPI height/opacity, open 340ms / close 240ms,
+  concurrent on switch; reduced motion handled by duration 0.
+- Field canvas: opacity fade 900ms when `.has-field` is applied; on first
+  attach the shader adds a ~1.8 s entrance wake/bloom as a pure function of
+  shader time (so exact-time seeking includes it). Ambient breath, sculpt
+  events, drift and warp are also pure functions of shader time; pointer,
+  scroll, click and route energy are dt-corrected live inputs. The pause
+  control stops the loop on the last frame and resumes only when motion is
+  allowed, the document is visible and the field is not review-controlled.
+  Reduced motion draws a single composed frame at shader time 40 s.
+- Background pause control (footer): real button, keyboard/mouse operable, no
+  layout shift, visible only with a live non-reduced field; it hides on WebGL
+  context loss and returns when the field reports itself available again
+  (`petrol-field-state` / `window.petrolFieldInfo.contextLost`); the preference
+  survives reload and route changes do not reset the field clock.
+- Hover/focus transitions: 160–200ms ease on colour, border, transform.
+- `@media (prefers-reduced-motion: reduce)` disables all CSS transitions on
+  interactive elements and hides `.scanline`; the field renders one static
+  composed frame with no pause control or review hook.
 
 ## Accessibility
 
-- Landmarks: shell owns `<main id="main">`; pages own exactly one `<h1>`; sidebar
-  bio uses non-heading text.
-- Skip link is the first focusable element: "Skip to content" -> `#main`.
-- Global `:focus-visible` ring: 2px solid `--color-focus`, offset 2px. Do not
-  remove outlines; do not use `outline: none` in new code.
-- Targets: interactive elements are at least 44x44px; menu links 44px min
-  height.
-- Drawer toggle is one accessible hamburger (44x44, accessible name, morphing
-  bars); `aria-expanded` is bound to the drawer state and `aria-controls="snav"`.
-  On mobile the in-drawer close button takes over and announces "Close
-  navigation menu"; the covered toolbar button is removed from the tab order.
-  Escape closes the overlay drawer as well - Material's sidenav does not do this
-  itself, so `AppComponent` owns a document-level `keydown.escape` handler.
-- Disclosure cards (Portfolio): the whole card header is a native `<button>`
-  inside the `<h3>`, with `aria-expanded` and `aria-controls`; the pool is
-  `inert` while closed so the description, chips and link cannot be tabbed to,
-  and it stays in the DOM so content remains searchable.
-- Reduced motion: the starfield animations are switched off and the backdrop
-  photo is already a still. Functional motion (drawer, disclosure, route
-  change) is kept but shortened and simplified - see the motion rules below.
-  Never disable every transition with a `*` rule: Material's drawer transform
-  is Web Animations and would keep sliding while the CSS transitions snapped,
-  which is exactly the jank `prefers-reduced-motion` is meant to avoid.
-- Colour is never the only signal (active nav also has an inset bar and
-  `aria-current`).
-- Images need `alt`; decorative layers (starfield, backdrop photo and its scrim)
-  are `aria-hidden`.
-
-## Starfield
-
-The three star layers (`#stars`, `#stars2`, `#stars3`) and `@keyframes
-animStar` are restored byte-for-byte from the original release build
-(`origin/release: src/app/app.component.scss`) into `src/starfield.css`. That is
-deliberate: the star positions and the parallax timing are the site's identity,
-so they are not regenerated or rounded. `src/starfield.css` is imported before
-the Tailwind layers in `src/styles.css`.
-
-Only two things were added around the original rules: a shared rule making the
-layers `position: fixed; top: 0; left: 0; z-index: 0; pointer-events: none`, and
-the reduced-motion opt-out. The old `html`, `#particlesElement` and `#title`
-rules were intentionally dropped - the background gradient now lives on
-`.app-backdrop` and `<body>` (fallback) via tokens, and the title layer is no
-longer used.
-
-Layering: `.app-backdrop` (z-index 0, the CSS gradient), then the stars
-(z-index 0), all inside `app-root`'s isolated stacking context (which is also the
-backdrop root the panes frost); the drawer container sits at z-index 1; the
-sticky toolbar at z-index 30.
-
-## Photo backdrop
-
-Each visit paints one photograph from `src/app/background/gallery.config.ts`
-(`BACKDROPS`, a curated pool of ten, drawn once by `pickBackdrop()`). The choice
-is fixed for the session: no carousel, no rotation timer, no layout shift - a
-single decoded still behind the shell.
-
-- **Crops** - every frame ships two pre-cropped WebP files: `-wide` (16:9, up to
-  2560px) and `-tall` (9:16, up to 1080px). The `<picture>` element swaps them at
-  `(max-aspect-ratio: 1/1)`, so portrait and landscape viewports each get a crop
-  made for their shape. `object-fit: cover` plus a per-image `object-position`
-  (the `position` field) means the frame is never stretched and the runtime crop
-  stays centred on the subject at unusual ratios.
-- **Curation** - the pool is chosen for darkness and internal contrast, then
-  dimmed at bake time where a frame was still too bright (brightness 0.80-0.90),
-  so the `--glass-base` pane tint and the AA text tokens hold over the lightest
-  pixel of the brightest frame. Do not raise an image's brightness without
-  re-measuring pane contrast.
-- **Scrim** - `.scene-scrim` layers a vertical navy wash (0.82 → 0.42 → 0.55 →
-  0.86 alpha) plus `--scene-wash` over the photo. Only the wash is retinted by
-  daypart; text tokens never move.
-- **Layering** - `.scene-photo` and `.scene-scrim` are children of
-  `.app-backdrop` (fixed, z 0, `aria-hidden`); `#stars*` sit above them and
-  `mat-sidenav-container` above that (z 1). The radial gradient on
-  `.app-backdrop` is the pre-bootstrap and `@supports` fallback.
-- **Assets** - `src/assets/space/gallery/<id>-{wide,tall}.webp`, ~3.5 MB in the
-  repo; a visit loads exactly one pair (`<picture>` selects one file, roughly
-  60-590 KB wide / 30-330 KB tall).
-- **Credits** - NASA/ESA/CSA James Webb Space Telescope, with Chandra data where
-  credited; each entry carries a `credit` field. Check NASA's media usage policy
-  before re-publishing.
-- **Reduced motion** - the photo is already a still; only the starfield stops
-  and the page transition collapses to a short cross-fade.
-- **Changing the pool** - edit `BACKDROPS`, keep the filename convention and both
-  crops so the `<picture>` contract holds, and re-run the contrast check.
-
-## Page transitions
-
-`provideRouter(routes, withViewTransitions())` in `src/app/app.config.ts` wraps
-each navigation in a View Transition.
-
-- `.app-backdrop`, `.app-toolbar` and `.app-sidenav` carry
-  `view-transition-name`s and `::view-transition-*-<name>` is set to
-  `animation: none`, so the scene, toolbar and sidebar are photographed once and
-  held perfectly still.
-- Only `.app-main` (`view-transition-name: app-page`) animates, which is what
-  makes a navigation read as "the central content changed" rather than a whole
-  page reload.
-- Old page: 160ms `vt-page-out` - fades out, lifts 8px and softens with a 2px
-  blur. New page: 360ms `vt-page-in` with a 40ms delay and a ~30% invisible
-  lead-in, then an expo-out rise from 18px. The lead-in exists to stop the two
-  pages ghosting over each other mid-fade.
-- Reduced motion keeps the transition but makes it a pure cross-fade: 120ms
-  out, 180ms in, no movement.
-- Browsers without the View Transitions API fall back to a `page-enter`
-  keyframe on the routed `<main>`: 420ms expo-out rise, 150ms opacity fade
-  under reduced motion. `AppComponent` decides once per navigation whether the
-  native API exists.
-- View transitions fire after the router commits, so scroll restoration
-  (`mat-sidenav-content` reset on `NavigationEnd`) still runs and the new page
-  starts at the top.
-
-## Material theme decision
-
-The app uses Material's dark prebuilt theme (pink-bluegrey) so native Material
-chrome (drawer, divider, ripple) starts dark and only minimal overrides are
-needed: the theme token `--mat-sidenav-scrim-color` is re-pointed at
-`--color-scrim`, and `mat-divider` uses `--color-border`. Material 17 injects
-its component CSS at runtime, after this stylesheet, so overrides that must win
-should either target a theme token or use `!important` - never a same-specificity
-rule. Panes and the sidebar are glass surfaces from the token palette;
-Material's default drawer background is overridden by the shell styles. Do not
-re-theme Material component-by-component; extend tokens first.
+- Landmarks: `aside.rail` (label "Dossier index"), `nav` labels "Pages" /
+  "Elsewhere", `main#main tabindex="-1"`, footer. Skip link targets `#main`.
+- Focus: `:focus-visible { outline: 1px solid var(--signal); outline-offset:
+  3px }`; `#main:focus { outline: none }` (programmatic focus target only).
+- Current page: `routerLinkActive="is-active"` +
+  `ariaCurrentWhenActive="page"`.
+- Mobile menu toggle exposes `aria-expanded` and `aria-controls="mnav"`;
+  `.mnav[hidden]` is removed with `display: none !important`; Escape closes it.
+- Decorative arrows, numbers, rules and the canvas are `aria-hidden="true"`.
+- The animated background is decorative but has a user-facing Pause/Resume
+  control (WCAG 2.2.2). It is a plain action button whose accessible name is
+  the action it performs ("Pause background" / "Resume background"), with no
+  `aria-pressed` (that attribute combined with a changing label would give
+  screen readers conflicting state); the label and the drawn pause/play mark
+  change together so state is not conveyed by colour alone. The control is
+  omitted when the field is static (reduced motion / no WebGL / context loss)
+  and its state persists.
+- **Contrast floor**: on `--bg`, `--ink` and `--muted` (≈7.5:1) clear WCAG AA
+  for normal text; `--signal` ≈5.5:1 clears AA; `--dim` (#6c7570) ≈4.1:1 is
+  below AA for small text and is therefore restricted to non-essential glyphs
+  (arrows, the "plus" mark, inactive arrows). Content-bearing mono labels use
+  `--muted` at ≥10px. If you need text on glass, use `--ink` or `--muted`.
+  Never use `--muted` text on `--signal`.
+- External-link meaning is conveyed in text (visually-hidden suffix), not only
+  by arrow colour.
+- Touch targets: mobile nav items min-height 54px, toggle min 44×44px, footer
+  links min-height 40px; the footer motion control is 44px min-height under
+  `@media (pointer: coarse)` (32px on fine pointers).
+- Reduced motion as above.
 
 ## Content and budget notes
 
-- Production budgets: initial bundle 800kB warning / 1.2MB error; any component
-  style 6kB warning / 10kB error. Keep component SCSS small; global CSS lives in
-  `src/styles.css`. No new dependencies - fonts are the only external requests.
-- Hosting is static; the shell must work with client-side routing and direct
-  deep links (hash-free paths handled by the host).
-
-- Copy rules: the site is personal, first person and dry - keep the playful
-tone ("huge nerd", "Hi." sidebar, the 🖖🏿 footer). It is not a CV page: no
-employment history, employer names, dates, phone number or résumé download.
-Public links are the portfolio, LinkedIn and GitHub only. Skills belong in the
-About "Tools I reach for" pane as grouped chips, not as a timeline.
+- `src/app/content/site-content.ts` is the single source of truth for copy,
+  nav, links, `SITE.availability` and `SITE.base`; `PAGES` drives the pinned
+  header. Do not duplicate copy in templates.
+- Tool-to-project mapping on Toolkit is computed from `PROJECTS`; keep stack
+  entries accurate so the "Used in" lines stay truthful. Do not add invented
+  proficiency numbers, years or ratings.
+- Imagery: none in the shell (no photo backdrop, no starfield); the visual
+  identity is the CSS/canvas treatment only. Keep it that way for payload
+  budget.
+- Routes: `/about` (default), `/portfolio`, `/toolkit`, `/contact`; unknown
+  paths redirect to about. `app.config.ts` provides only `provideRouter(routes)`
+  (no animations provider needed — structural motion uses the Web Animations
+  API directly and the background is one WebGL1 canvas field).
+- Background review knobs (`?motionSeed=`, `?motionClusters=`) are review-only
+  and never persisted; do not surface them as UI or use them as product
+  settings. The deterministic hook is `window.motionReviewSeek(ms, input?)`.
 
 ## How to add a page
 
-1. Create a standalone component with `selector: 'app-<name>'`, route it in
-   `app.routes.ts` (out of scope for this doc's owner; coordinate).
-2. Template: root `<div class="page">`, `<header class="page-header">` with an
-   `.eyebrow`, exactly one `<h1>`, optional lede, then `<section class="pane">`
-   blocks. No `<main>`, no page scroll containers.
-3. Style with plain CSS/SCSS using tokens only; keep it under the component
-   style budget. Put shared visuals in `src/styles.css` instead of copying.
-4. Add links where needed; keep external links safe
-   (`rel="noopener noreferrer"`) and announce new tabs.
-5. Verify at 320px / 768px / 1280px / 1920px and with keyboard only.
+1. Add the id to `PageId`, `PAGE_ORDER` and a `PAGES` entry (`number`, `label`,
+   `heading`, `meta`) in `site-content.ts`.
+2. Add the standalone component and its route in `src/app/app.routes.ts`.
+3. Render only the page body (sections) in the component template; the shell
+   supplies `.view`, `.view-top`, the sticky header and `.foot`.
+4. Use the existing section-head / link / list primitives; add CSS only with
+   existing tokens, and check 900px + 520px layouts.
 
 ## File map
 
-- `src/index.html` - document metadata, fonts, no Roboto.
-- `src/styles.css` - tokens, base, primitives, Material overrides.
-- `src/starfield.css` - restored star layers and `animStar` keyframes.
-- `src/assets/space/gallery/*.webp` - pre-cropped backdrop photographs
-  (`-wide` 16:9 and `-tall` 9:16), committed as assets.
-- `src/app/background/gallery.config.ts` - the backdrop pool and `pickBackdrop()`.
-- `src/app/app.component.*` - shell: drawer, sticky toolbar, main landmark,
-  space scene markup + scene motion, day part stamp.
-- `src/app/app.config.ts` - router providers incl. `withViewTransitions()`.
-- `src/app/menu/menu.component.*` - sidebar content.
-- `tailwind.config.js` - Tailwind wiring; `font-sans` maps to `--font-sans`.
+| File | Role |
+| --- | --- |
+| `src/styles.css` | All tokens, shell recipe, primitives, responsive + reduced-motion rules |
+| `src/index.html` | Fonts (Inter, IBM Plex Mono), meta, theme colour `#080b0b` |
+| `src/app/app.component.*` | Shell: rail, mobile bar/menu, pane canvas/scanline, sticky header, footer, route intro animation |
+| `src/app/background/petrol-field.ts` | Seeded multi-cluster living-blob WebGL field, dynamics, pause/route API and review hook |
+| `src/app/app.routes.ts` / `app.config.ts` | Routes + `provideRouter` |
+| `src/app/content/site-content.ts` | Copy, nav, pages chrome, tools, projects, links, availability/base |
+| `src/app/about/*` | About body: hero + meta, bio columns, find me |
+| `src/app/portfolio/*` | Project index + animated accordion, word-boundary previews |
+| `src/app/toolkit/*` | Tool groups with derived "Used in" project lines |
+| `src/app/contact/*` | Availability/base line + contact rows |
+| `design-review/*` | Reference screenshots used for design review (not shipped) |

@@ -42,3 +42,7 @@ testem.log
 .DS_Store
 Thumbs.db
 /.preview/
+
+# Local review and capture artifacts (not shipped)
+/.motion-review-build/
+/design-review/

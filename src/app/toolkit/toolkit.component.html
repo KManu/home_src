@@ -4,7 +4,12 @@
   @for (group of tools; track group.name; let i = $index) {
     <li class="kit-row">
       <span class="kit-row__num">{{ pad(i) }}</span>
-      <h2 class="kit-row__title">{{ group.name }}</h2>
+      <div class="kit-row__main">
+        <h2 class="kit-row__title">{{ group.name }}</h2>
+        @if (group.usedIn) {
+          <p class="kit-row__used"><span>Used in</span> {{ group.usedIn }}</p>
+        }
+      </div>
       <p class="kit-row__items">{{ group.items.join(' · ') }}</p>
     </li>
   }

@@ -2,9 +2,11 @@ import {
   Component,
   ElementRef,
   HostListener,
+  NgZone,
   OnDestroy,
   ViewChild,
   afterNextRender,
+  computed,
   inject,
   signal
 } from '@angular/core';
@@ -17,7 +19,10 @@ import {
 } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 
-import { PetrolField } from './background/petrol-field';
+import {
+  PETROL_FIELD_STATE_EVENT,
+  PetrolField
+} from './background/petrol-field';
 import {
   EMAIL_HREF,
   NAV_ITEMS,
@@ -29,6 +34,8 @@ import {
 } from './content/site-content';
 
 const MOBILE_BREAKPOINT = 900;
+/** Persisted user preference for the background field's paused state. */
+const MOTION_PREF_KEY = 'dossier.backgroundPaused';
 
 /**
  * Persistent site shell: rail, smoked-glass pane, sticky page header and
@@ -43,6 +50,7 @@ const MOBILE_BREAKPOINT = 900;
 })
 export class AppComponent implements OnDestroy {
   private readonly router = inject(Router);
+  private readonly zone = inject(NgZone);
 
   @ViewChild('pane', { static: true })
   private readonly paneRef!: ElementRef<HTMLElement>;
@@ -70,6 +78,16 @@ export class AppComponent implements OnDestroy {
   readonly emailHref = EMAIL_HREF;
   readonly chrome = signal<PageChrome>(PAGES.about);
   readonly menuOpen = signal(false);
+  /** Whether the user has paused the autonomous background field. */
+  readonly backgroundPaused = signal(false);
+  /** True once a live WebGL field has been created (not the CSS fallback). */
+  readonly fieldReady = signal(false);
+  /** Tracks the OS reduced-motion preference so the control can hide. */
+  readonly reducedMotionActive = signal(false);
+  /** The control only exists when there is a field whose motion it can stop. */
+  readonly showMotionControl = computed(
+    () => this.fieldReady() && !this.reducedMotionActive()
+  );
 
   private readonly navigations: Subscription;
   private field: PetrolField | null = null;
@@ -82,6 +100,9 @@ export class AppComponent implements OnDestroy {
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(() => this.onNavigated());
 
+    this.backgroundPaused.set(this.readMotionPreference());
+    this.reducedMotionActive.set(this.reducedMotion.matches);
+
     afterNextRender(() => {
       this.syncChrome();
       this.initField();
@@ -90,12 +111,22 @@ export class AppComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.navigations.unsubscribe();
+    this.reducedMotion.removeEventListener('change', this.onReducedMotionChange);
+    window.removeEventListener(PETROL_FIELD_STATE_EVENT, this.onFieldStateChange);
+    document.removeEventListener(PETROL_FIELD_STATE_EVENT, this.onFieldStateChange);
     this.field?.destroy();
     this.field = null;
   }
 
   toggleMenu(): void {
     this.menuOpen.update((open) => !open);
+  }
+
+  toggleBackground(): void {
+    const paused = !this.backgroundPaused();
+    this.backgroundPaused.set(paused);
+    this.writeMotionPreference(paused);
+    this.field?.setPaused(paused);
   }
 
   closeMenu(returnFocus = false): void {
@@ -133,6 +164,8 @@ export class AppComponent implements OnDestroy {
     this.syncChrome();
     this.closeMenu();
     this.viewRef.nativeElement.scrollTop = 0;
+    // Let the background respond to the new page without resetting its clock.
+    this.field?.routePulse();
     this.playPageIntro();
   }
 
@@ -217,5 +250,88 @@ export class AppComponent implements OnDestroy {
 
     this.field = field;
     pane.classList.add('has-field');
+    // The field disappears from the DOM's point of view when its WebGL context
+    // is lost (and comes back if it is restored); mirror that so the pause
+    // control never sits there inert. Listen on both targets so the field can
+    // dispatch on whichever one it owns.
+    window.addEventListener(PETROL_FIELD_STATE_EVENT, this.onFieldStateChange);
+    document.addEventListener(PETROL_FIELD_STATE_EVENT, this.onFieldStateChange);
+
+    // Restore the user's choice before announcing the field, so the control
+    // opens in the state the field is actually in. The field keeps the flag
+    // even while reduced motion holds it on a static frame, so the stored
+    // pause is still honoured when the media query flips back off.
+    const paused = this.backgroundPaused();
+    field.setPaused(paused);
+
+    // Registered after the field's own listener (which attach() added first),
+    // so the field has already reacted to the query change when we re-apply
+    // the persisted pause preference on the way out of reduced motion.
+    this.reducedMotion.addEventListener('change', this.onReducedMotionChange);
+    // afterNextRender runs outside the Angular zone and still inside the
+    // render tick, so flipping a template-read signal here would trip NG0100
+    // in dev mode. Defer the update into the Angular zone so the control
+    // appears on the next change-detection pass.
+    this.zone.run(() => {
+      queueMicrotask(() => this.syncFieldAvailability());
+    });
+  }
+
+  private readonly onFieldStateChange = (): void => {
+    this.zone.run(() => this.syncFieldAvailability());
+  };
+
+  /**
+   * Reconcile the footer control with the field's real availability. The
+   * field publishes `contextLost` on `window.petrolFieldInfo` (missing info
+   * means the field is gone or failed to rebuild after context restore).
+   */
+  private syncFieldAvailability(): void {
+    if (!this.field) {
+      this.fieldReady.set(false);
+      return;
+    }
+
+    const info = window.petrolFieldInfo;
+    this.fieldReady.set(!!info && info.contextLost !== true);
+  }
+
+  private readonly onReducedMotionChange = (
+    event: MediaQueryListEvent
+  ): void => {
+    // The listener is attached from afterNextRender (outside the Angular
+    // zone), so run the state update inside the zone to schedule change
+    // detection and immediately show/hide the footer control.
+    this.zone.run(() => {
+      this.reducedMotionActive.set(event.matches);
+      if (!event.matches) {
+        // The field listens to its own MediaQueryList and may not have run
+        // yet; re-apply the stored pause in a microtask so it always lands
+        // after the field has restarted for no-preference.
+        queueMicrotask(() => {
+          if (!this.reducedMotion.matches) {
+            this.field?.setPaused(this.backgroundPaused());
+          }
+        });
+      }
+    });
+  };
+
+  private readMotionPreference(): boolean {
+    try {
+      return window.localStorage.getItem(MOTION_PREF_KEY) === 'paused';
+    } catch {
+      // Storage can be unavailable (private mode, blocked cookies); the
+      // in-memory choice still works for this session.
+      return false;
+    }
+  }
+
+  private writeMotionPreference(paused: boolean): void {
+    try {
+      window.localStorage.setItem(MOTION_PREF_KEY, paused ? 'paused' : 'playing');
+    } catch {
+      // Ignore quota / security errors: the toggle still applies live.
+    }
   }
 }

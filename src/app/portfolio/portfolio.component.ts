@@ -10,6 +10,7 @@ import {
 
 import { PROJECTS, Project, SITE } from '../content/site-content';
 
+const PREVIEW_MAX = 68;
 const OPEN_MS = 340;
 const CLOSE_MS = 240;
 const OPEN_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -43,8 +44,27 @@ export class PortfolioComponent {
    * copy stays in the expanded panel.
    */
   shortOf(project: Project): string {
-    const sentence = /^(.+?[.!?])(?:\s|$)/.exec(project.description);
-    return sentence ? sentence[1] : project.description;
+    const first = project.description;
+    let end = first.length;
+    for (let i = 0; i < first.length; i += 1) {
+      const ch = first[i];
+      const next = first[i + 1];
+      if ((ch === '.' || ch === '!' || ch === '?') && (next === undefined || next === ' ')) {
+        end = i + 1;
+        break;
+      }
+    }
+
+    const text = first.slice(0, end).trim();
+    if (text.length <= PREVIEW_MAX) {
+      return text;
+    }
+
+    // Cut on a word boundary so the ellipsis never lands mid-word.
+    const cut = text.slice(0, PREVIEW_MAX);
+    const space = cut.lastIndexOf(' ');
+    const atWord = (space > 0 ? cut.slice(0, space) : cut).replace(/[,;:.–—]+$/, '');
+    return atWord + '…';
   }
 
   @ViewChildren('accWrap')

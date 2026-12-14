@@ -130,7 +130,7 @@ s {
   background: var(--bg-deep);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   transform: translateY(calc(-100% - 28px));
@@ -186,17 +186,17 @@ app-root {
 .rail__file {
   margin-top: 4px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.4;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .rail__role {
   margin-top: 14px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   line-height: 1.6;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -249,10 +249,10 @@ app-root {
 
 .rail__num {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   line-height: 1.6;
   letter-spacing: 0.08em;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .rail__item.is-active .rail__num {
@@ -285,6 +285,9 @@ app-root {
   overflow: hidden;
   border-left: 1px solid rgba(230, 227, 220, 0.12);
   background-image:
+    radial-gradient(58% 62% at 76% 18%, rgba(42, 92, 78, 0.5), transparent 68%),
+    radial-gradient(50% 55% at 20% 78%, rgba(28, 66, 54, 0.38), transparent 70%),
+    radial-gradient(38% 42% at 58% 72%, rgba(96, 68, 48, 0.12), transparent 70%),
     linear-gradient(
       115deg,
       rgba(10, 16, 15, 0.38),
@@ -294,6 +297,9 @@ app-root {
     linear-gradient(to right, rgba(230, 227, 220, 0.032) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(230, 227, 220, 0.022) 1px, transparent 1px);
   background-size:
+    auto,
+    auto,
+    auto,
     auto,
     clamp(52px, 6.4vw, 88px) clamp(52px, 6.4vw, 88px),
     clamp(52px, 6.4vw, 88px) clamp(52px, 6.4vw, 88px);
@@ -355,6 +361,10 @@ app-root {
   pointer-events: none;
   opacity: 0;
   transition: opacity 900ms ease;
+}
+
+#main:not(.has-field) .petrol-canvas {
+  transition: none;
 }
 
 #main.has-field .petrol-canvas {
@@ -422,7 +432,7 @@ app-root {
 
 .micro {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   line-height: 1.4;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -431,11 +441,11 @@ app-root {
 
 .view-head__meta {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.4;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: var(--muted);
   text-align: right;
 }
 
@@ -485,7 +495,7 @@ app-contact {
 
 .section-head__title {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.13em;
@@ -504,19 +514,75 @@ app-contact {
    About
    -------------------------------------------------------------------------- */
 
+.about__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+  margin-top: clamp(20px, 2.6vw, 28px);
+}
+
 .about__summary {
   max-width: 46ch;
-  margin-top: clamp(20px, 2.6vw, 28px);
   font-size: clamp(1.1rem, 1.55vw, 1.32rem);
   line-height: 1.52;
   letter-spacing: -0.01em;
 }
 
+/* Quiet fact sheet beside the summary: fills the right half of the hero on
+   purpose instead of leaving it as accidental negative space. */
+.about-meta {
+  border-top: 1px solid var(--line);
+}
+
+.about-meta > div {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.about-meta dt {
+  flex: 0 0 5.6em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.about-meta dd {
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px rgba(176, 122, 98, 0.18);
+  vertical-align: middle;
+}
+
+/* Two balanced columns: left = intro + degree, right = the work paragraph. */
 .about__bio-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(22px, 3.4vw, 40px);
   margin-top: 22px;
+}
+
+.about__bio-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
 }
 
 .about__bio-grid p {
@@ -526,8 +592,9 @@ app-contact {
   line-height: 1.78;
 }
 
-.about__bio-grid p:last-child {
-  grid-column: 1 / -1;
+.about__bio-degree {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
 }
 
 .about__bio-grid a {
@@ -540,8 +607,36 @@ app-contact {
   color: var(--signal);
 }
 
+.text-link {
+  color: var(--ink);
+  border-bottom: 1px solid rgba(230, 227, 220, 0.3);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.text-link:hover,
+.text-link:focus-visible {
+  color: var(--signal);
+  border-bottom-color: var(--signal);
+}
+
+.link-arrow {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--signal);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a:hover .link-arrow,
+a:focus-visible .link-arrow {
+  transform: translateX(3px);
+}
+
 /* --------------------------------------------------------------------------
-   Tools list (shared by /about and /toolkit)
+   Tools list (/toolkit)
    -------------------------------------------------------------------------- */
 
 .kit-list {
@@ -566,11 +661,30 @@ app-contact {
   color: var(--signal);
 }
 
+.kit-row__main {
+  min-width: 0;
+}
+
 .kit-row__title {
   font-size: clamp(1.05rem, 1.6vw, 1.3rem);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.015em;
+}
+
+.kit-row__used {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kit-row__used span {
+  margin-right: 6px;
+  color: var(--signal);
 }
 
 .kit-row__items {
@@ -586,8 +700,37 @@ app-contact {
    Contact list (shared by /about "Find me" and /contact)
    -------------------------------------------------------------------------- */
 
+.contact-status {
+  margin-top: clamp(22px, 3vw, 32px);
+  padding-bottom: clamp(20px, 2.6vw, 28px);
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-status__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+}
+
+.contact-status__value {
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.contact-status__base {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .contact-list {
-  margin-top: clamp(24px, 3.4vw, 38px);
+  margin-top: clamp(18px, 2.4vw, 26px);
   border-top: 1px solid var(--line);
 }
 
@@ -596,7 +739,7 @@ app-contact {
   grid-template-columns: 120px minmax(0, 1fr);
   gap: 20px;
   align-items: baseline;
-  padding: 15px 0;
+  padding: 18px 0;
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -617,14 +760,21 @@ app-contact {
 }
 
 .contact-list a {
+  display: inline-block;
+  padding-bottom: 2px;
   color: var(--ink);
-  border-bottom: 1px solid transparent;
-  transition: border-color 160ms ease;
+  border-bottom: 1px solid rgba(230, 227, 220, 0.24);
+  transition: color 160ms ease, border-color 160ms ease;
 }
 
 .contact-list a:hover,
 .contact-list a:focus-visible {
+  color: var(--signal);
   border-bottom-color: var(--signal);
+}
+
+.contact-list a .link-arrow {
+  margin-left: 9px;
 }
 
 /* The contact email stays a plain, normal-sized link: no display type, no
@@ -654,9 +804,9 @@ app-contact {
   padding: 12px 0 9px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  color: var(--dim);
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 10px;
   line-height: 1.4;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -702,7 +852,7 @@ app-contact {
   font-size: 10.5px;
   line-height: 1.6;
   letter-spacing: 0.04em;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .work-row__project {
@@ -718,13 +868,13 @@ app-contact {
   letter-spacing: -0.012em;
 }
 
-/* One-line verbatim preview of the project description, so the file reads as
-   a populated index rather than nine bare titles. The full copy lives in the
-   expanded panel; the preview is decorative for assistive tech. */
+/* Two-line word-boundary preview of the project description, so the file reads
+   as a populated index rather than nine bare titles. shortOf() truncates on a
+   word, and the clamp is a safety net, never the thing that cuts mid-word. */
 .work-row__short {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   overflow: hidden;
   max-width: 54ch;
   margin-top: 5px;
@@ -735,7 +885,7 @@ app-contact {
 
 .work-row__stack {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   line-height: 1.8;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -792,7 +942,7 @@ app-contact {
   border-bottom: 1px solid rgba(176, 122, 98, 0.55);
   color: var(--signal);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   line-height: 1.6;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -836,11 +986,11 @@ app-contact {
   display: block;
   margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 .foot__links {
@@ -854,10 +1004,10 @@ app-contact {
   align-items: center;
   min-height: 40px;
   padding: 8px 0;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid rgba(230, 227, 220, 0.16);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   transition: color 160ms ease, border-color 160ms ease;
@@ -870,13 +1020,78 @@ app-contact {
 }
 
 .foot__note {
-  color: var(--dim);
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 10px;
   line-height: 1.8;
   letter-spacing: 0.1em;
   text-align: right;
   text-transform: uppercase;
+}
+
+.foot__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Background-motion toggle: a quiet mono microtype action under the note.
+   Its accessible name is the action (Pause/Resume background), while the
+   fixed min-width keeps the footer steady when that label swaps and the
+   drawn mark makes the current state legible without relying on colour. */
+.foot__motion {
+  display: inline-flex;
+  align-items: center;
+  min-width: 14.5em;
+  min-height: 32px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(230, 227, 220, 0.16);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.foot__motion-mark {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 9px;
+  margin-right: 9px;
+  background: linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 5px,
+    currentColor 5px 7px
+  );
+}
+
+.foot__motion.is-paused {
+  color: var(--ink);
+  border-bottom-color: rgba(230, 227, 220, 0.42);
+}
+
+.foot__motion.is-paused .foot__motion-mark {
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.foot__motion:hover,
+.foot__motion:focus-visible {
+  color: var(--signal);
+  border-bottom-color: var(--signal);
+}
+
+/* Coarse pointers get a 44px touch target; fine-pointer desktop keeps the
+   compact 32px control and unchanged footer geometry. */
+@media (pointer: coarse) {
+  .foot__motion {
+    min-height: 44px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -927,10 +1142,10 @@ app-contact {
 
   .mbar__file {
     font-family: var(--font-mono);
-    font-size: 8.5px;
+    font-size: 10px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--dim);
+    color: var(--muted);
   }
 
   .mbar__toggle {
@@ -942,7 +1157,7 @@ app-contact {
     min-height: 44px;
     color: var(--muted);
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
@@ -1013,9 +1228,9 @@ app-contact {
 
   .mnav__meta {
     margin-top: 20px;
-    color: var(--dim);
+    color: var(--muted);
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1.8;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1055,9 +1270,18 @@ app-contact {
     text-align: left;
   }
 
+  .foot__meta {
+    align-items: flex-start;
+  }
+
+  .about__hero {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
   .about__bio-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 22px;
   }
 
   .kit-row {
@@ -1103,7 +1327,7 @@ app-contact {
   .work-row__stack {
     grid-row: 2;
     grid-column: 2;
-    font-size: 9.5px;
+    font-size: 10.5px;
   }
 
   .work-row__arrow {
@@ -1143,7 +1367,8 @@ app-contact {
   .work-row__plus,
   .contact-list a,
   .acc__link,
-  .foot__links a {
+  .foot__links a,
+  .foot__motion {
     transition: none;
   }
 }

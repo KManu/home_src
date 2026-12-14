@@ -1,3 +1,11 @@
+<section class="contact-status" aria-label="Availability and location">
+  <p class="contact-status__line">
+    <span class="status-dot" aria-hidden="true"></span>
+    <span class="contact-status__value">{{ site.availability }}</span>
+    <span class="contact-status__base">{{ site.base }}</span>
+  </p>
+</section>
+
 <dl class="contact-list">
   <div>
     <dt>Email</dt>
@@ -6,17 +14,19 @@
   <div>
     <dt>LinkedIn</dt>
     <dd>
-      <a [href]="site.links.linkedin" target="_blank" rel="noopener noreferrer"
-        >LinkedIn</a
-      >
+      <a [href]="site.links.linkedin" target="_blank" rel="noopener noreferrer">
+        LinkedIn<span class="link-arrow" aria-hidden="true">&#8599;</span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
     </dd>
   </div>
   <div>
     <dt>GitHub</dt>
     <dd>
-      <a [href]="site.links.github" target="_blank" rel="noopener noreferrer"
-        >GitHub</a
-      >
+      <a [href]="site.links.github" target="_blank" rel="noopener noreferrer">
+        GitHub<span class="link-arrow" aria-hidden="true">&#8599;</span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
     </dd>
   </div>
 </dl>

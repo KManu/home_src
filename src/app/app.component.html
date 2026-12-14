@@ -99,7 +99,22 @@
             >GitHub</a
           >
         </nav>
-        <p class="foot__note">This is my website.</p>
+        <div class="foot__meta">
+          <p class="foot__note">This is my website.</p>
+          @if (showMotionControl()) {
+            <button
+              class="foot__motion"
+              type="button"
+              [class.is-paused]="backgroundPaused()"
+              (click)="toggleBackground()"
+            >
+              <span class="foot__motion-mark" aria-hidden="true"></span>
+              <span>{{
+                backgroundPaused() ? 'Resume background' : 'Pause background'
+              }}</span>
+            </button>
+          }
+        </div>
       </div>
     </footer>
   </div>

@@ -94,6 +94,9 @@ export const SITE = {
     "Products, websites and plugins I've built and maintained, from mobile money apps to unified communications tooling.",
   toolsLead:
     'I go wherever the problem is, but these are the tools I keep coming back to.',
+  /** Single place to update your working situation (shown on About + Contact). */
+  availability: 'Open to new work',
+  base: 'Accra, Ghana · GMT',
   links: {
     linkedin: 'https://www.linkedin.com/in/kwabena-manu/',
     github: 'https://github.com/KManu'
