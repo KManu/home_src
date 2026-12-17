@@ -44,7 +44,6 @@ const MOTION_PREF_KEY = 'dossier.backgroundPaused';
  */
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html'
 })

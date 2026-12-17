@@ -5,7 +5,6 @@ import { EMAIL_HREF, SITE } from '../content/site-content';
 
 @Component({
   selector: 'app-about',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './about.component.html'
 })
