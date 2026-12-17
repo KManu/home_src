@@ -151,8 +151,19 @@ app-root {
 }
 
 .frame {
+  position: relative;
   height: 100dvh;
   overflow: hidden;
+}
+
+/* Living field layer: full-viewport, behind the stage and the rail. It never
+   intercepts pointer input; clicks reach the page and nav normally. */
+.field-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .rail {
@@ -167,6 +178,15 @@ app-root {
   padding: clamp(24px, 3vw, 42px) var(--rail-pad);
   background: #0a0d0d;
   border-right: 1px solid var(--line);
+}
+
+/* With a live field the rail becomes a translucent solid scrim so the cells
+   show beneath the full nav while the labels keep their contrast. No
+   backdrop-filter here: blurring the animated field on every frame is too
+   costly. Without a field (no WebGL, init failure, context loss) the opaque
+   rail above is the fallback. */
+.frame.has-field .rail {
+  background: rgba(7, 10, 10, 0.86);
 }
 
 .rail__brand {
@@ -269,6 +289,8 @@ app-root {
 }
 
 .stage {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -314,13 +336,13 @@ app-root {
   outline: none;
 }
 
-#main.has-field {
+.frame.has-field #main {
   background-image: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-#main.has-field::before {
+.frame.has-field #main::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -334,7 +356,7 @@ app-root {
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.88));
 }
 
-#main.has-field::after {
+.frame.has-field #main::after {
   content: '';
   position: absolute;
   top: 0;
@@ -363,11 +385,11 @@ app-root {
   transition: opacity 900ms ease;
 }
 
-#main:not(.has-field) .petrol-canvas {
+.frame:not(.has-field) .petrol-canvas {
   transition: none;
 }
 
-#main.has-field .petrol-canvas {
+.frame.has-field .petrol-canvas {
   opacity: 1;
 }
 
@@ -1121,9 +1143,15 @@ a:focus-visible .link-arrow {
     height: 60px;
     padding: 0 20px;
     border-bottom: 1px solid var(--line);
-    background: rgba(9, 13, 12, 0.72);
-    -webkit-backdrop-filter: blur(18px) saturate(1.15);
-    backdrop-filter: blur(18px) saturate(1.15);
+    background: #0a0d0d;
+  }
+
+  /* The field shows beneath the full-width mobile bar through a translucent
+     solid scrim only, never a backdrop blur over the animated canvas. */
+  .frame.has-field .mbar {
+    background: rgba(7, 10, 10, 0.86);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .mbar__brand {

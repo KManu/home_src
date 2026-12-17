@@ -38,9 +38,9 @@ const MOBILE_BREAKPOINT = 900;
 const MOTION_PREF_KEY = 'dossier.backgroundPaused';
 
 /**
- * Persistent site shell: rail, smoked-glass pane, sticky page header and
- * footer. Only the routed page inside `.view-body` is swapped by the router, so
- * the pane (and its WebGL field) never remount or scroll on navigation.
+ * Persistent site shell: full-viewport field, rail, smoked-glass pane, sticky
+ * page header and footer. Only the routed page inside `.view-body` is swapped
+ * by the router, so the field and shell never remount or scroll on navigation.
  */
 @Component({
   selector: 'app-root',
@@ -54,6 +54,9 @@ export class AppComponent implements OnDestroy {
 
   @ViewChild('pane', { static: true })
   private readonly paneRef!: ElementRef<HTMLElement>;
+
+  @ViewChild('frame', { static: true })
+  private readonly frameRef!: ElementRef<HTMLElement>;
 
   @ViewChild('view', { static: true })
   private readonly viewRef!: ElementRef<HTMLElement>;
@@ -241,28 +244,33 @@ export class AppComponent implements OnDestroy {
   }
 
   private initField(): void {
-    const pane = this.paneRef.nativeElement;
-    const field = PetrolField.create(this.canvasRef.nativeElement, pane);
+    // The field draws across the whole viewport under the rail, so its host is
+    // the frame. PetrolField owns the `.has-field` class on that host.
+    const frame = this.frameRef.nativeElement;
+    const field = PetrolField.create(this.canvasRef.nativeElement, frame);
     if (!field) {
       // WebGL unavailable: the pane's CSS grid + smoked gradient remain.
       return;
     }
 
     this.field = field;
-    pane.classList.add('has-field');
+    // Restore the user's choice before announcing the field, so the control
+    // opens in the state the field is actually in. The field keeps the flag
+    // even while reduced motion holds it on a static frame, so the stored
+    // pause is still honoured when the media query flips back off.
+    // This must run before the availability listeners are attached: a pause
+    // change can dispatch `petrol-field-state` synchronously, and we are still
+    // inside the afterNextRender tick, where flipping a template-read signal
+    // would trip NG0100. The deferred sync below publishes availability.
+    const paused = this.backgroundPaused();
+    field.setPaused(paused);
+
     // The field disappears from the DOM's point of view when its WebGL context
     // is lost (and comes back if it is restored); mirror that so the pause
     // control never sits there inert. Listen on both targets so the field can
     // dispatch on whichever one it owns.
     window.addEventListener(PETROL_FIELD_STATE_EVENT, this.onFieldStateChange);
     document.addEventListener(PETROL_FIELD_STATE_EVENT, this.onFieldStateChange);
-
-    // Restore the user's choice before announcing the field, so the control
-    // opens in the state the field is actually in. The field keeps the flag
-    // even while reduced motion holds it on a static frame, so the stored
-    // pause is still honoured when the media query flips back off.
-    const paused = this.backgroundPaused();
-    field.setPaused(paused);
 
     // Registered after the field's own listener (which attach() added first),
     // so the field has already reacted to the query change when we re-apply

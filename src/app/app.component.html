@@ -2,7 +2,11 @@
   Skip to content
 </a>
 
-<div class="frame">
+<div class="frame" #frame>
+  <div class="field-layer" aria-hidden="true">
+    <canvas id="field" #field class="petrol-canvas" aria-hidden="true"></canvas>
+  </div>
+
   <aside class="rail" aria-label="Dossier index">
     <a class="rail__brand" routerLink="/about" aria-label="Kwabena Manu, home">
       <span class="rail__mark" aria-hidden="true">KM</span>
@@ -64,7 +68,6 @@
     </nav>
 
     <main id="main" #pane tabindex="-1">
-      <canvas id="field" #field class="petrol-canvas" aria-hidden="true"></canvas>
       <span #sweep class="scanline" aria-hidden="true"></span>
 
       <div class="view" #view>

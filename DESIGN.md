@@ -64,65 +64,119 @@ green at 76% 18%, green at 20% 78%, a faint clay ember at 58% 72%) over a
 translucent green-black linear gradient and a hairline grid
 (`clamp(52px, 6.4vw, 88px)` cells), inset top/left highlight shadows, and
 `backdrop-filter: blur(18px) saturate(1.14)`. That glow layer is always present
-so browsers without WebGL still get the green light. When WebGL is available an
-animated canvas field (`.petrol-canvas`, `#field`, opacity 0 → 1 when the shell
-adds `.has-field`) paints on top of it beneath the content, with a `.scanline`
-sweep used as the route-change marker.
+so browsers without WebGL still get the green light.
 
-The field is a seeded **multi-cluster living-blob** shader, not a flat glow:
+When WebGL is available, a full-viewport canvas field paints in a fixed
+`.field-layer` (`#field`, `.petrol-canvas`) beneath the entire `.frame`,
+including under the left rail and the mobile bar/menu. The field host (`.frame`)
+receives `.has-field`; the canvas fades in over 900 ms; the pane and content sit
+above it, and the rail/mobile chrome become solid dark scrims
+(`rgba(7, 10, 10, 0.86)`, no backdrop blur) so the field shows beneath while
+text keeps contrast. A `.scanline` sweep remains the route-change marker.
+Without `.has-field` (no WebGL, reduced-motion fallback, context loss) the field
+layer is inert, the rail returns to opaque, and the pane's static smoked-glass
+glow is the background. Removing `.has-field` cuts the canvas opacity
+immediately instead of fading, so a lost/white GL buffer never flashes over the
+fallback.
 
-- Each cluster has two fused lobes plus one wanderer lobe, blended with
-  height-normalised smooth-min SDFs in a single FBO-free WebGL1 pass. Soft-min
-  fillets and domain warp make the silhouette stretch and pinch like a living
-  blob; it is not a set of independent circles.
-- Live visits pick N = 2–6 clusters from a visit nonce (sessionStorage) plus the
-  local date/hour, so the count and layout vary by visit and time of day. The
-  same tab keeps its field across route changes.
-- Review-only URL overrides `?motionSeed=<uint|text>` and
-  `?motionClusters=<2..6>` are never persisted and add no UI. The resolved
-  values are exposed as `data-field-*` on the canvas and on
-  `window.petrolFieldInfo`. A `motionSeed`-only URL derives the cluster count
-  from the seed alone, so it stays stable across reloads and local hours; the
-  normal live path still mixes in the visit nonce and date/hour.
-- Anchors come from a fixed, evenly spread template per N (2 = left/right pair
-  straddling mid-height so each blob spans two quadrants; 3 = triangle;
-  4 = quadrants; 5 = pentagon; 6 = hexagon) mapped in pane-area-normalised
-  coordinates so they stay area-even on any viewport aspect. Seeded mirroring,
-  ±8° rotation, jitter and a shuffled size rank keep layouts varied while
-  every template spans the pane.
-- Radii use descending weight sets (lead cluster to small bud, measured
-  ~1.5–1.8× main-lobe radius ratio), with seeded lobe shares and blend widths,
-  so clusters differ in size and character. Total body coverage is budgeted as
-  πΣr² = 0.24 / 0.29 / 0.32 / 0.335 / 0.36 for N = 2–6 on every viewport
-  aspect (pure-body coverage measured ~24–38% desktop and ~26–42% mobile;
-  the pixel threshold makes the mobile figure slightly higher) to keep text
-  legibility and avoid a wash-out.
-- Motion is pure function of shader time: 8–12 s breathing, 13–18 s sculpt /
-  wanderer events, 60–90 s slow drift, a calmer rest beat, and an ~1.8 s
-  entrance wake. Pointer drives a soft smooth-min lobe (light ~0.12 s, body
-  ~0.42 s trailing), velocity wakes stretch the field (~85 ms attack / ~0.85 s
-  release), clicks add a ~1.5 s bulge, scrolling adds stretch/parallax, route
-  changes add a decaying energy surge, and 24 s idle slows the clock and
-  amplitudes to 0.7×.
-- Dynamics are dt-corrected, the host rect is cached in resize (no layout reads
-  in pointermove/rAF), and DPR is capped at 1.35. The rAF loop skips frames
-  arriving less than ~22.2 ms after the last draw (≤45 fps ceiling; typically
-  ~30 fps on a 60 Hz display) and pauses while the document is hidden. Without
-  WebGL, or on context loss, it falls back to the CSS smoked-glass pane and
-  rebuilds on context restore; availability is published via
-  `petrol-field-state` on `window`/`document` and
-  `window.petrolFieldInfo.contextLost`. On context loss the canvas opacity is
-  cut immediately instead of fading, so a lost/white GL buffer never flashes
-  over the fallback pane.
-- Under `prefers-reduced-motion: reduce` the canvas draws one fully composed
-  static frame at shader time 40 s (well past the wake), on attach, resize and
-  preference flip; the route intro is skipped. Reduced motion registers no
-  review hook and shows no pause control.
-- While motion is allowed the field exposes `window.motionReviewSeek(ms, input?)`
-  for the DSH `motion-review` skill: the first call latches off the live loop,
-  resets dynamic state and draws the shader at that absolute time; repeated
-  calls are deterministic. Without `input` the frame is the neutral idle state;
-  an explicit input snapshot can set pointer/wake/click/route/scroll/quiet.
+The field is a seeded **living-cell colony** rendered by one WebGL1 pass, not a
+flat glow or a fixed grid:
+
+- The colony is a deterministic fixed-30 Hz simulation in `cell-colony.ts`:
+  cells roam around seeded home slots, grow, prime, divide (binary fission) and
+  fuse, always with N = 5–20 cells. Each cell has two smooth-min SDF lobes
+  (body + pseudopod / second daughter / fusion partner) and an energy/lifecycle
+  state machine; divisions and fusions interpolate lobe positions so there is
+  no teleport at the handoff. Total body coverage is budgeted as
+  `0.14 + 0.008 × (N − 5)` (N = 5 → 0.14, N = 20 → 0.26), so small cells keep
+  the field calm instead of washing the page out. Cells are stylized wall-less,
+  protist-like microbes with a bacterial-style interior: binary fission, fusion
+  with nucleoid mixing, and phagocytosis; no cilia or flagella are drawn.
+- Live visits derive the seed from a per-tab visit nonce (sessionStorage,
+  `km.petrol.visit`) plus the local date/hour, so the colony varies by visit and
+  time. The live count is `5 + fnv1a('clusters' | nonce | stamp) % 16` and the
+  simulation seed is `fnv1a('seed' | nonce | stamp) || 1`, where `stamp` is the
+  local `YYYY-MM-DDTHH` bucket; the same tab keeps its colony across route
+  changes. Review-only URL overrides `?motionSeed=<uint|text>`,
+  `?motionClusters=<5..20>` and `?motionHour=<0..23>` are never persisted and
+  add no UI. A `motionSeed`-only URL derives the count as
+  `5 + fnv1a('clusters' | seed) % 16` and stays hour-independent; `?motionHour`
+  changes only the live count bucket, never the seed-only count. Resolved
+  values appear as `data-field-*` on the canvas and on `window.petrolFieldInfo`.
+- Homes are the 20 slots of a 5×4 gallery (transposed on tall viewports):
+  nested, evenly spread subsets are used for each N, deterministic per-seed
+  jitter (up to 0.22× local spacing) keeps the layout organic, and 0.70–1.45
+  size weights give varied, individually smaller cells. Every count keeps all
+  quadrants alive: fusion prefers a partner whose home quadrant stays occupied;
+  radius/coverage budgets shrink as N grows.
+- Cell area and energy are conserved through division and fusion (a split is
+  blocked at 20, a fusion at 5; the first two events are a divide and a fuse
+  for every seed/N well within a minute). No cell starves or dies. The B lobe
+  doubles as the phagocytosis pseudopod.
+- Food ecology: up to 6 ambient cream/peach crumbs (25–40 s TTL; seeded spawns
+  away from cells, ~10 s mean at N=5 down to ~6 s at N=20) plus up to 2 click
+  pellets (12 s TTL, 0 energy), 8 total. Only cells below `energy < 0.58`
+  claim food; one claimant per mote. Meals run sense → approach → contact →
+  engulf → digest → assimilate in ~4–8 s: the pseudopod cups the mote, a food
+  vacuole forms at engulfment, and its ring/core shifts cream → clay →
+  grey-olive until assimilation grants +0.10 energy. Clicking the ambient page
+  area keeps the immediate `CLICK_FEED = 0.14` energy and adds a cosmetic
+  0-energy click pellet (one accepted feed per 140 ms); links, buttons, inputs,
+  labels, roles and the nav/footer chrome are excluded. At most one lifecycle
+  event runs per cell: pre-capture meals abort at division/fusion start, while
+  digest/assimilation continues through grow/primed and settles on fusion.
+- Cells are opaque and carry a pale lobed nucleoid, 2–4 bone/ivory storage
+  granules, fine low-contrast ribosome stipple and an optional warm vacuole. A
+  lean state (18 s without a meal or low energy) trims roam speed, condenses
+  the nucleoid, drains granules and thins the stipple without changing
+  population. Pointer movement drives a soft light pool, wake and ripple
+  without blocking normal navigation.
+- The renderer loops over a constant 20 cells (uniform arrays sized 20) and
+  culls per-cell shading beyond `0.85·rMax`; membrane width, edge softness and
+  halo falloff are relative to each cell's own radius, so the glow does not
+  grow with N or change shape across aspect ratios. The B lobe is skipped when
+  its radius is zero (division start, fusion handoff); food is drawn before
+  cells so opaque bodies occlude it. It needs 116 vec4 uniform slots
+  (8 global + 20×5 + 8 food); when the context cannot supply them the shader
+  refuses to init and the CSS fallback remains. Single pass, no FBOs, textures
+  or per-cell noise/fbm. DPR is capped at 1.35; `FRAME_BUDGET_MS = 1000/45`
+  caps the rAF loop at 45 fps (typically ~30 fps on a 60 Hz display) and the
+  simulation keeps its 30 Hz cadence. At N=20, DPR 1.35 measured ~41.4 fps
+  desktop/mobile with simulation/render p95 ≤ 0.4/0.3 ms; pure-background
+  luma>60 share is ~0.0000% and muted-text p99 stays ≥ 5.0:1. The host rect is
+  cached on resize/scroll; no layout reads happen in pointermove/rAF. A 1.6 s
+  entrance bloom, deterministic grain and a slow vignette remain pure functions
+  of simulation time.
+- Pause/Resume lives in the footer when the field is live and motion is
+  allowed: it stops the loop on the current frame, persists in localStorage
+  (`dossier.backgroundPaused`), hides under reduced motion/context loss, and
+  resumes only when the document is visible and the field is not
+  review-controlled. `routePulse()` adds a decaying energy wash. Context loss
+  drops `.has-field` and rebuilds on restore without resetting the colony.
+- Under `prefers-reduced-motion: reduce` the field draws one composed colony
+  poster (cells + poster foods from the atomic `posterFrame()`) on attach,
+  preference flip, pre-wake pause and context restore; resize rebuilds are
+  cached and debounced until resizing idles. No rAF loop, no review hook and no
+  pause control. The live colony is preserved. If it is still inside the
+  entrance wake when a poster path or resume happens, the composed wake state
+  is presented without resetting the colony, so the dark pre-wake frame never
+  flashes over the settled look.
+- While motion is allowed the field exposes
+  `window.motionReviewSeek(ms, input?)` for the DSH `motion-review` skill: it
+  latches off the live loop, validates an optional input snapshot, replays the
+  deterministic colony to exactly `ms` with neutral input history and draws
+  that frame; identical calls are pixel-identical. `input` can set
+  pointer/wake/click/route/scroll/quiet visuals; invalid numbers are ignored.
+  The route intro is skipped under reduced motion.
+- Animation state is published on `window.petrolFieldInfo`,
+  `window.petrolFieldPerf`, the canvas `data-field-*` attributes and
+  `petrol-field-state` events on `window`/`document` (context loss, pause,
+  reduce, availability). `petrolFieldInfo` includes `foods`, `meals`,
+  `leanCount`, ownership/phase and the existing colony fields. It is written
+  immediately on attach, feed, count changes (food/meals/lean), lifecycle
+  events, pause/resume, reduced-motion flip, resize, context loss/restore and
+  review seeks; while running it uses cheap getters and refreshes on state
+  change or at most every 250 ms, never calling `colony.info()` every frame.
 
 ### Typography
 
@@ -175,13 +229,14 @@ effects are limited to the `#main` glass recipe and the `.scanline` overlay.
 ```
 +----------------------------------------------------------------+
 | .frame (100dvh, overflow hidden)                               |
+| .field-layer (fixed inset 0, z0) — canvas.petrol-canvas        |
 | +----------------+---------------------------------------------+ |
 | | .rail (fixed)  | .stage (flex column, margin-left rail)     | |
 | |  KM / Portfolio| +-----------------------------------------+ | |
 | |  role          | | .mbar (mobile only, 60px)               | | |
 | |  nav: 01 About | +-----------------------------------------+ | |
 | |       02 Port. | | #main (flex 1, relative, overflow hidden)| | |
-| |       03 Toolk.| |   canvas.petrol-canvas / .scanline      | | |
+| |       03 Toolk.| |   .scanline + .view content above field | | |
 | |       04 Cont. | |   .view (absolute inset 0, overflow-y:  | | |
 | |                | |          auto — the content scroller)   | | |
 | |                | |     .view-top (sticky, smoked glass)    | | |
@@ -344,14 +399,17 @@ again or the preference flips back.
   `prefers-reduced-motion: reduce`.
 - Accordion (Portfolio): WAAPI height/opacity, open 340ms / close 240ms,
   concurrent on switch; reduced motion handled by duration 0.
-- Field canvas: opacity fade 900ms when `.has-field` is applied; on first
-  attach the shader adds a ~1.8 s entrance wake/bloom as a pure function of
-  shader time (so exact-time seeking includes it). Ambient breath, sculpt
-  events, drift and warp are also pure functions of shader time; pointer,
-  scroll, click and route energy are dt-corrected live inputs. The pause
-  control stops the loop on the last frame and resumes only when motion is
-  allowed, the document is visible and the field is not review-controlled.
-  Reduced motion draws a single composed frame at shader time 40 s.
+- Field canvas: opacity fades in over 900ms when `.has-field` is applied and is
+  cut immediately when it is removed (context loss). On first attach the field
+  adds a ~1.6 s entrance bloom as a pure function of simulation time. The
+  colony's fixed 30 Hz lifecycle (roam, grow, divide, fuse) drives the living
+  motion one event at a time; food cycles (sense → approach → engulf → digest →
+  assimilate), warm vacuoles, organelle changes and lean state share the same
+  deterministic timeline. Pointer, scroll, click, route energy and pause are
+  live inputs. The pause control stops the loop on the last frame and resumes
+  only when motion is allowed, the document is visible and the field is not
+  review-controlled. Reduced motion draws the composed colony poster from the
+  preserved colony state.
 - Background pause control (footer): real button, keyboard/mouse operable, no
   layout shift, visible only with a live non-reduced field; it hides on WebGL
   context loss and returns when the field reports itself available again
@@ -409,9 +467,10 @@ again or the preference flips back.
   paths redirect to about. `app.config.ts` provides only `provideRouter(routes)`
   (no animations provider needed — structural motion uses the Web Animations
   API directly and the background is one WebGL1 canvas field).
-- Background review knobs (`?motionSeed=`, `?motionClusters=`) are review-only
-  and never persisted; do not surface them as UI or use them as product
-  settings. The deterministic hook is `window.motionReviewSeek(ms, input?)`.
+- Background review knobs (`?motionSeed=`, `?motionClusters=<5..20>`,
+  `?motionHour=<0..23>`) are review-only and never persisted; do not surface
+  them as UI or use them as product settings. The deterministic hook is
+  `window.motionReviewSeek(ms, input?)`.
 
 ## How to add a page
 
@@ -429,8 +488,9 @@ again or the preference flips back.
 | --- | --- |
 | `src/styles.css` | All tokens, shell recipe, primitives, responsive + reduced-motion rules |
 | `src/index.html` | Fonts (Inter, IBM Plex Mono), meta, theme colour `#080b0b` |
-| `src/app/app.component.*` | Shell: rail, mobile bar/menu, pane canvas/scanline, sticky header, footer, route intro animation |
-| `src/app/background/petrol-field.ts` | Seeded multi-cluster living-blob WebGL field, dynamics, pause/route API and review hook |
+| `src/app/app.component.*` | Shell: rail, mobile bar/menu, full-viewport field layer, sticky header, footer, route intro animation |
+| `src/app/background/petrol-field.ts` | WebGL renderer/input/rAF shell for the living-cell field (food, organelles, vacuoles, lean); pause/route API, perf info and review hook |
+| `src/app/background/cell-colony.ts` | Pure deterministic 30 Hz cell lifecycle simulation: homes, roaming, energy, division/fusion, food/meals, organelles/lean, poster |
 | `src/app/app.routes.ts` / `app.config.ts` | Routes + `provideRouter` |
 | `src/app/content/site-content.ts` | Copy, nav, pages chrome, tools, projects, links, availability/base |
 | `src/app/about/*` | About body: hero + meta, bio columns, find me |
