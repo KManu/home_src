@@ -6,23 +6,18 @@ published to GitHub Pages at <https://kmanu.github.io>.
 
 ## Stack
 
-- Angular 17 (standalone components, application builder)
-- Angular Material 17 — `pink-bluegrey` prebuilt theme, restyled for the dark
-  `#102027` glass UI
+- Angular 22 (standalone components, `@angular/build` application builder)
 - Tailwind CSS 3 for layout/spacing utilities
-- TypeScript 5.2, Karma + Jasmine for unit tests
+- TypeScript 6.0, Karma + Jasmine for unit tests
+- Zone-based change detection, with no component library
 
 The visual language, tokens, and component rules are documented in
 [DESIGN.md](DESIGN.md) — treat that file as the design source of truth.
 
 ## Prerequisites
 
-- Node.js 20 or 22 (LTS) — recommended
-- npm 10+
-
-This repository was developed against Node 24, but the deploy workflow in
-`.github/workflows/build_and_push_to_github_pages.yml` pins Node 20, so keep
-local and CI runtimes close to avoid surprise build differences.
+- Node.js 24.24.0 (pinned in `.nvmrc`; `package.json` requires 24.24.0 or newer)
+- npm 11 (bundled with Node 24)
 
 There is no separate backend, database, or external service to configure.
 
@@ -66,32 +61,12 @@ npm run build -- --configuration development
 
 ## Background and performance
 
-One NASA/Webb photograph is drawn per visit from
-`src/app/background/gallery.config.ts` (a curated pool of ten, `pickBackdrop()`),
-then fixed for the session. Behind the shell there is no render loop and no
-JavaScript after that single choice:
-
-1. the photograph - `<picture>` picks a 16:9 wide crop or a 9:16 tall crop,
-   `object-fit: cover` keeps the aspect ratio, and a navy `.scene-scrim` wash
-   keeps copy readable;
-2. the restored CSS starfield (`src/starfield.css`) - three box-shadow star
-   layers drifting at 50s/100s/150s.
-
-The deep-navy radial gradient on `.app-backdrop` is the pre-bootstrap and
-fallback frame (with a `<body>` fallback too). `AppComponent` stamps a
-`data-daypart` attribute (dawn/day/dusk/night) once at startup so the scrim wash
-and fallback gradient shift with the visitor's local hour; text tokens never
-move.
-
-Route changes use the View Transitions API (`withViewTransitions()` in
-`src/app/app.config.ts`): page content cross-fades while the backdrop and
-toolbar stay fixed; reduced motion swaps instantly.
-
-The gallery lives in `src/assets/space/gallery` (~3.5 MB committed, one pair
-loaded per visit, roughly 60-590 KB wide / 30-330 KB tall). Images are
-NASA/ESA/CSA Webb frames, with Chandra data where credited; check NASA's media
-usage policy before re-publishing. To change the pool edit `BACKDROPS` and keep
-the wide/tall crop convention - see [DESIGN.md](DESIGN.md), "Photo backdrop".
+The backdrop is a live WebGL "petrol field" (`src/app/background/petrol-field.ts`)
+fed by a deterministic cell-colony simulation. `AppComponent` creates one
+canvas and keeps it alive across route changes, so the field does not restart
+or flicker between pages. The colony seed and size derive from a per-tab visit
+nonce and the local date/hour, and the field respects reduced-motion
+preferences. Implementation notes live at the top of that file.
 
 ## Tests
 
@@ -104,38 +79,39 @@ default, so a browser window is launched locally).
 
 ## Publishing
 
-Publishing is intentionally a manual owner action; this workspace does not
-check out the deploy repository and nothing here commits or pushes.
+Publishing is intentionally a manual owner action: merging a pull request into
+`release` is the release switch. A local build does not publish anything.
 
 The flow is:
 
-1. Work happens on `angular_v17_upgrade` / `design-system-revamp` and is merged
-   to the `release` branch.
-2. A push to `release` triggers
-   `.github/workflows/build_and_push_to_github_pages.yml`.
-3. The workflow runs `npm ci` and `npm run build -- --configuration production`,
-   then copies `dist/home/browser/` into the `master` branch of
-   `KManu/KManu.github.io` using the `API_TOKEN_GITHUB` repository secret.
-4. GitHub Pages serves that repository at <https://kmanu.github.io>.
+1. Open a pull request into `release`. CI runs `npm ci` and the production
+   build, uploads the build artifact, and does not deploy.
+2. After checks pass, merge the pull request. The resulting push to `release`
+   runs `.github/workflows/build_and_push_to_github_pages.yml`, adds a
+   `404.html` copy of the app shell for direct URLs, and copies
+   `dist/home/browser/` into the `master` branch of `KManu/KManu.github.io`
+   using the `API_TOKEN_GITHUB` repository secret.
+3. GitHub Pages serves that repository at <https://kmanu.github.io>.
 
-Pull requests targeting `release` run the same install/build as a check but are
-never pushed to the deploy repository. The `master` branch of
-`KManu/KManu.github.io` is generated output — never edit it by hand.
+Only a `push` event can reach the deploy step. The workflow uses the Node
+version in `.nvmrc`, pins its actions to full commit SHAs, serializes runs per
+workflow/ref, cancels superseded pull-request builds, and has a 15-minute job
+timeout. The `master` branch of `KManu/KManu.github.io` is generated output —
+never edit it by hand. `API_TOKEN_GITHUB` should be a narrowly scoped
+fine-grained PAT with contents write access to that repository only.
 
 ## Branches
 
-- `angular_v17_upgrade` / `design-system-revamp` — current development work
+- `e-dossier-vitrine` — current development work
 - `release` — publishing branch; a push here deploys
 
 Keep changes off `release` except for merges that should go live.
 
 ## Troubleshooting
 
-This workspace's sandbox can block child processes, so `ng build`, `ng serve`,
-and `npm ci` may fail here even though the project is fine. Run builds and
-tests in a normal terminal on your machine, or let CI do the production build.
-If a build fails only with `spawn`/`EPERM`-style errors, that is the sandbox,
-not the code.
+Use Node 24.24.0 (the version in `.nvmrc`). If `ng build`, `ng serve`, or
+`npm ci` fails only with `spawn`/`EPERM`-style errors, check whether the
+environment is blocking child processes rather than changing the code.
 
 The deploy workflow needs the `API_TOKEN_GITHUB` secret with write access to
 `KManu/KManu.github.io`; without it the build step still runs but the push
