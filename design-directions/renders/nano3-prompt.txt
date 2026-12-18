@@ -1,0 +1,18 @@
+A single square image: a 3x3 contact sheet of nine portfolio page treatments, nine equal tiles arranged in a strict 3 by 3 grid separated by thin near-black gutters about 24 px wide. Each tile is a cropped portfolio hero/about composition, not a full website screenshot, and every tile shows the SAME fictional person and SAME content: "Kwabena Manu", full-stack software engineer, nav "About / Portfolio", and one featured deep-space photo captioned "Lion Nebula". Use only very short placeholder text (2 to 4 words per line) and thin grey bars for body copy. No invented paragraphs, no client logos, no photographs of people. In the top-left corner of each tile place a tiny crisp white uppercase sans-serif label, exactly: "A Matte", "B Observatory", "C Quiet side", "D Ledger", "E Dossier", "F Signage", "G Vitrine", "H Enamel", "I Instrument". The labels are small but perfectly legible; apart from the labels only short placeholder lines need to read as text. Crisp graphic-design contact sheet, sharp edges, flat print quality, even lighting. No overall title, no intro paragraph, no browser chrome, no device frames, no drop shadows on the sheet, no floating glass cards, no neon, no purple AI glow, no lens flares, no 3D cubes, no glowing outlines, no random gradients, no watermark.
+
+Top row, left to right:
+A Matte - near-black #06080c tile; a thin hairline top bar with the name; generous empty negative space; a centred small 16:9 framed plate showing a deep-space nebula photograph captioned "Lion Nebula"; one tiny amber #ffc857 accent dot and one short amber rule; calm and restrained.
+B Observatory - a full-bleed deep-space panorama of an orange and blue nebula fills the top 60% of the tile; a small solid opaque dark caption pill sits on the image; an opaque near-black reading sheet overlaps the lower 45%, holding short placeholder text; cinematic but restrained, everything flat and opaque.
+C Quiet side - a fixed near-black sidebar about 30% of the tile width containing "Hi." in large white and "Kwabena Manu" below it; to the right, a large opaque dark reading panel over a very dim starfield, plus a small framed nebula plate; no glass, no blur.
+
+Middle row, left to right:
+D Ledger - warm cream #f3ede2 paper tile; serif display type; thin rust #a9432c rules and one rust accent; two-column document layout; a numbered work table with four short rows; looks printed on uncoated paper, matte, not glowing.
+E Dossier - graphite #080b0b tile; a 22% wide left index rail of mono labels; faint engineering grid; dense work table; file-like document; one smoked-glass reading pane over a muted petrol-teal field; the dossier sheet leads the composition.
+F Signage - warm white #f6f4ef tile; a faint 12-column hairline grid; black grotesk display type; one large red #e23b2e numeral "01"; broadsheet and exhibition-sign language; completely flat, no shadows.
+
+Bottom row, left to right:
+G Vitrine - a deep petrol-teal field with one full-height smoked-glass pane floating above it; no photograph at all; a thin muted copper accent line and small quiet typography; material-led, minimal, refined.
+H Enamel - oxblood #6d211f field; a cream #f2e6cf enamel sign plate with a 3 px black border and a hard cobalt-blue offset shadow; Space Grotesk-style type; printed enamel signage character; flat.
+I Instrument - a brushed-steel field surrounding a dark machined metal faceplate; four small screws in the faceplate corners; etched mono labels and fine tick marks; a single tiny amber LED dot; precision instrument-panel feel.
+
+All nine tiles show the same person, same content and same hierarchy; only the design language changes. Consistent scale, correct 3x3 grid alignment, crisp straight gutters, high resolution 2048x2048.

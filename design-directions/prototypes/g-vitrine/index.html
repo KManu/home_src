@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kwabena Manu — Vitrine</title>
+  <meta name="description" content="Kwabena Manu, full-stack software engineer in Accra. A single pane of smoked glass over a petrol colour field.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="field" aria-hidden="true">
+    <span class="orb orb--coral"></span>
+    <span class="orb orb--mint"></span>
+    <span class="orb orb--deep"></span>
+  </div>
+
+  <div class="shell">
+    <header class="masthead">
+      <a class="masthead__mark" href="#/about" data-mast-mark></a>
+      <p class="masthead__meta" data-mast-meta></p>
+      <p class="masthead__status"><span class="masthead__pulse" aria-hidden="true"></span><span data-mast-status></span></p>
+    </header>
+
+    <div class="stage">
+      <div class="pane" id="pane">
+        <div class="lens" aria-hidden="true"><span>10<em>yrs</em></span></div>
+
+        <div class="pane__bar">
+          <nav class="tabs" aria-label="Sections">
+            <a class="tab" href="#/about" data-route="about">About</a>
+            <a class="tab" href="#/work" data-route="work">Work</a>
+            <a class="tab" href="#/contact" data-route="contact">Contact</a>
+          </nav>
+          <p class="pane__url">kmanu.github.io</p>
+        </div>
+
+        <main class="pane__main" id="main" tabindex="-1">
+          <div id="view"></div>
+        </main>
+
+        <footer class="foot" id="foot"></footer>
+      </div>
+
+      <p class="stage__note">
+        <span>One pane of smoked glass</span>
+        <span>Instrument Serif &amp; Inter</span>
+        <span>No photographs</span>
+      </p>
+    </div>
+  </div>
+
+  <script src="../vendor/gsap.min.js"></script>
+  <script src="../shared/content.js"></script>
+  <script src="../shared/proto.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

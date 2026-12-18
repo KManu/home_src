@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kwabena Manu — About</title>
+  <meta name="description" content="Kwabena Manu is a full-stack software engineer in Accra, Ghana. Platform, product and integration work across the stack.">
+  <meta name="theme-color" content="#06080c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Quicksand:wght@600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="top" id="top">
+    <div class="top__inner">
+      <a class="word" href="#/about">Kwabena Manu</a>
+      <nav class="nav" id="primary-nav" aria-label="Primary">
+        <a href="#/about" data-route="about">About</a>
+        <a href="#/work" data-route="work">Portfolio</a>
+        <a href="#/contact" data-route="contact">Contact</a>
+      </nav>
+      <div class="top__links" id="profile-links"></div>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
+        <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span>
+        <span class="sr-only">Menu</span>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <nav aria-label="Menu">
+        <div class="mobile-menu__links" id="mobile-links"></div>
+        <div class="mobile-menu__profiles" id="mobile-profiles"></div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="nav-backdrop" id="nav-backdrop" hidden></div>
+
+  <main id="main" tabindex="-1">
+    <section class="view" data-view="about" aria-label="About" hidden></section>
+    <section class="view" data-view="work" aria-label="Portfolio" hidden></section>
+    <section class="view" data-view="contact" aria-label="Contact" hidden></section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+
+  <script src="../vendor/gsap.min.js"></script>
+  <script src="../shared/content.js"></script>
+  <script src="../shared/proto.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

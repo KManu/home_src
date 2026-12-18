@@ -1,0 +1,13 @@
+<p class="lede">{{ toolsLead }}</p>
+
+<ol class="kit-list">
+  @for (group of tools; track group.name; let i = $index) {
+    <li class="kit-row">
+      <span class="kit-row__num">{{ pad(i) }}</span>
+      <div class="kit-row__main">
+        <h2 class="kit-row__title">{{ group.name }}</h2>
+      </div>
+      <p class="kit-row__items">{{ group.items.join(' · ') }}</p>
+    </li>
+  }
+</ol>

@@ -1,0 +1,68 @@
+<p class="work__lede">{{ workLead }}</p>
+
+<section class="work" aria-labelledby="projects-heading">
+  <div class="section-head">
+    <span class="section-head__num" aria-hidden="true">02</span>
+    <h2 class="section-head__title" id="projects-heading">Projects</h2>
+    <span class="section-head__rule" aria-hidden="true"></span>
+  </div>
+
+  <div class="work-index" aria-hidden="true">
+    <span>No.</span>
+    <span>Project</span>
+    <span>Stack</span>
+    <span></span>
+  </div>
+
+  <ol class="work-list">
+    @for (project of projects; track project.name; let i = $index) {
+      <li class="work-item" [class.is-active]="openIndex() === i">
+        <button
+          class="work-row"
+          type="button"
+          [id]="'project-trigger-' + i"
+          [attr.aria-expanded]="openIndex() === i"
+          [attr.aria-controls]="'project-panel-' + i"
+          (click)="toggle(i)"
+        >
+          <span class="work-row__num">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <span class="work-row__project">
+            <span class="work-row__title">{{ project.name }}</span>
+            <span class="work-row__short" aria-hidden="true">{{ shortOf(project) }}</span>
+          </span>
+          <span class="work-row__stack">{{ project.stack.join(' · ') }}</span>
+          <span class="work-row__arrow" aria-hidden="true">
+            <span class="work-row__plus">+</span>
+          </span>
+        </button>
+
+        <div
+          class="acc-wrap"
+          #accWrap
+          [attr.inert]="openIndex() === i ? null : ''"
+          [attr.aria-hidden]="openIndex() === i ? null : 'true'"
+        >
+          <div
+            class="acc"
+            role="region"
+            [id]="'project-panel-' + i"
+            [attr.aria-labelledby]="'project-trigger-' + i"
+          >
+            <p class="acc__body">{{ project.description }}</p>
+            @if (project.url) {
+              <a
+                class="acc__link"
+                [href]="project.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Visit project<span class="visually-hidden">
+                  ({{ project.name }}, opens in a new tab)</span
+                ><span aria-hidden="true"> &#8599;</span></a
+              >
+            }
+          </div>
+        </div>
+      </li>
+    }
+  </ol>
+</section>

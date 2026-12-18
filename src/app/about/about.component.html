@@ -1,0 +1,93 @@
+<div class="about__hero">
+  <p class="about__summary">{{ summary }}</p>
+
+  <dl class="about-meta" aria-label="At a glance">
+    <div>
+      <dt>Status</dt>
+      <dd><span class="status-dot" aria-hidden="true"></span>{{ site.availability }}</dd>
+    </div>
+    <div>
+      <dt>Base</dt>
+      <dd>{{ site.base }}</dd>
+    </div>
+    <div>
+      <dt>Currently</dt>
+      <dd>{{ site.currentRole }}</dd>
+    </div>
+    <div>
+      <dt>Earlier</dt>
+      <dd>{{ site.earlierWork }}</dd>
+    </div>
+  </dl>
+</div>
+
+<section aria-labelledby="about-bio-heading">
+  <div class="section-head">
+    <span class="section-head__num" aria-hidden="true">02</span>
+    <h2 class="section-head__title" id="about-bio-heading">A bit about me</h2>
+    <span class="section-head__rule" aria-hidden="true"></span>
+  </div>
+
+  <div class="about__bio-grid">
+    <div class="about__bio-col">
+      <p>
+        Hi. I'm Kwabena, a software developer and a <s>huge nerd</s> lover of all
+        things technological.
+      </p>
+      <p class="about__bio-degree">
+        I have a bachelor's degree in Computer Engineering from the University of
+        Ghana.
+      </p>
+    </div>
+    <div class="about__bio-col">
+      <p>
+        I work across the stack — from React, Next.js, Angular, and Ionic
+        interfaces to Node.js, PHP, and Python APIs, with MySQL and PostgreSQL
+        behind them. I also like the plumbing in between — integrations, security
+        hardening and the release automation that makes shipping boring. Check out
+        some of what I've done in my <a routerLink="/portfolio">portfolio</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="about-find-heading">
+  <div class="section-head">
+    <span class="section-head__num" aria-hidden="true">03</span>
+    <h2 class="section-head__title" id="about-find-heading">Find me</h2>
+    <span class="section-head__rule" aria-hidden="true"></span>
+  </div>
+
+  <dl class="contact-list">
+    <div>
+      <dt>Portfolio</dt>
+      <dd>
+        <a routerLink="/portfolio">
+          View my portfolio<span class="link-arrow" aria-hidden="true">&#8594;</span>
+        </a>
+      </dd>
+    </div>
+    <div>
+      <dt>LinkedIn</dt>
+      <dd>
+        <a
+          [href]="site.links.linkedin"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          LinkedIn<span class="link-arrow" aria-hidden="true">&#8599;</span>
+          <span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </dd>
+    </div>
+    <div>
+      <dt>GitHub</dt>
+      <dd>
+        <a [href]="site.links.github" target="_blank" rel="noopener noreferrer">
+          GitHub<span class="link-arrow" aria-hidden="true">&#8599;</span>
+          <span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </dd>
+    </div>
+  </dl>
+</section>

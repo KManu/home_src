@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kwabena Manu — Dossier</title>
+  <meta name="description" content="A working dossier for Kwabena Manu, full-stack software engineer in Accra, Ghana: about, selected work and toolkit.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="frame" id="frame">
+    <header class="rail">
+      <a class="rail__brand" href="#/about" aria-label="Kwabena Manu — dossier home">
+        <span class="rail__mark">KM</span>
+        <span class="rail__file">DOSSIER<br>001 / 2026</span>
+      </a>
+      <p class="rail__role" data-site="role"></p>
+
+      <nav class="rail__nav" aria-label="Dossier index">
+        <a class="rail__item" data-rail="about" href="#/about">
+          <span class="rail__num">01</span><span class="rail__label">About</span>
+          <span class="rail__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="rail__item" data-rail="work" href="#/work">
+          <span class="rail__num">02</span><span class="rail__label">Work</span>
+          <span class="rail__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="rail__item" data-rail="toolkit" href="#/toolkit">
+          <span class="rail__num">03</span><span class="rail__label">Toolkit</span>
+          <span class="rail__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="rail__item" data-rail="contact" href="#/contact">
+          <span class="rail__num">04</span><span class="rail__label">Contact</span>
+          <span class="rail__arrow" aria-hidden="true">→</span>
+        </a>
+      </nav>
+
+      <div class="rail__foot">
+        <p class="rail__status">
+          <span class="rail__dot" aria-hidden="true"></span>
+          <span data-site="availability"></span>
+        </p>
+        <dl class="rail__meta">
+          <div><dt>Location</dt><dd data-site="location"></dd></div>
+          <div><dt>Base</dt><dd data-site="remote"></dd></div>
+          <div><dt>Updated</dt><dd id="rail-updated"></dd></div>
+        </dl>
+        <p class="rail__rev">Ref. KM-001 · No tracking</p>
+      </div>
+    </header>
+
+    <div class="stage">
+      <div class="mbar">
+        <a class="mbar__brand" href="#/about">
+          <span class="mbar__mark">KM</span>
+          <span class="mbar__file">DOSSIER / 001</span>
+        </a>
+        <button class="mbar__toggle" type="button" aria-expanded="false" aria-controls="mnav">
+          <span>Index</span>
+          <span class="mbar__icon" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav class="mnav" id="mnav" hidden aria-label="Dossier index, mobile">
+        <a data-rail="about" href="#/about"><span>01</span>About<span aria-hidden="true">→</span></a>
+        <a data-rail="work" href="#/work"><span>02</span>Work<span aria-hidden="true">→</span></a>
+        <a data-rail="toolkit" href="#/toolkit"><span>03</span>Toolkit<span aria-hidden="true">→</span></a>
+        <a data-rail="contact" href="#/contact"><span>04</span>Contact<span aria-hidden="true">→</span></a>
+        <p class="mnav__meta">
+          <span data-site="location"></span> · <span data-site="availability"></span>
+        </p>
+      </nav>
+
+      <main id="main" tabindex="-1">
+        <section class="view" data-view="about" hidden></section>
+        <section class="view" data-view="work" hidden></section>
+        <section class="view" data-view="toolkit" hidden></section>
+        <section class="view" data-view="contact" hidden></section>
+      </main>
+
+      <footer class="foot" id="site-foot"></footer>
+    </div>
+  </div>
+
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer__scrim" data-drawer-close></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+      <div class="drawer__head">
+        <p class="mono drawer__label" id="drawer-label">PROJECT FILE</p>
+        <button class="drawer__close" type="button" data-drawer-close>
+          Close <span aria-hidden="true">[Esc]</span>
+        </button>
+      </div>
+      <div class="drawer__scroll">
+        <h2 class="drawer__title" id="drawer-title"></h2>
+        <p class="drawer__short" id="drawer-short"></p>
+        <div class="drawer__meta">
+          <p class="mono">Stack</p>
+          <p class="drawer__stack" id="drawer-stack"></p>
+        </div>
+        <p class="drawer__body" id="drawer-body"></p>
+        <a class="drawer__link" id="drawer-link" target="_blank" rel="noopener noreferrer" hidden>
+          Visit site <span aria-hidden="true">↗</span>
+        </a>
+        <p class="mono drawer__hint">Esc closes · focus returns to the row</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="scanline" id="scanline" aria-hidden="true"></div>
+
+  <script src="../vendor/gsap.min.js"></script>
+  <script src="../shared/content.js"></script>
+  <script src="../shared/proto.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

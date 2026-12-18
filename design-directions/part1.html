@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design directions — Kwabena Manu</title>
+  <meta name="description" content="Three buildable directions for the sky on kmanu.github.io, with scaled mockups, trade-offs and the design-system principles behind each one.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Open+Sans:wght@400;500;600&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="directions.css">
+</head>
+<body id="top">
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Portfolio redesign · Part I — With the sky</p>
+    <h1>Three ways to let the sky in.</h1>
+    <p class="lede">
+      The current site puts a random Webb photograph behind everything, dims it
+      at bake time, dims it again with a scrim gradient and a daypart wash, puts
+      frosted glass on every surface, and adds three CSS star layers. Every layer
+      takes something away, and what survives is the fake stars. These three
+      options give the photograph a job it can do without becoming wallpaper.
+      Each one is buildable — not a mood board.
+    </p>
+
+    <p class="pick">
+      <span class="pick__label">The pick</span>
+      <span><strong>A &middot; Matte</strong> &mdash; the photograph becomes the subject, framed in the matte, and the page gets quiet around it.</span>
+      <a href="#matte">See it &darr;</a>
+    </p>
+
+    <div class="meta-row">
+      <span>Built from the live CSS</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span>Scaled mockups</span>
+      <span class="dot" aria-hidden="true"></span>
+      <a href="https://kmanu.github.io" target="_blank" rel="noopener">Open the live site &#8599;</a>
+      <span class="dot" aria-hidden="true"></span>
+      <a href="no-sky.html">Part II &middot; Without the sky &rarr;</a>
+      <span class="dot" aria-hidden="true"></span>
+      <a href="materials.html">Part III &middot; Material studies &rarr;</a>
+    </div>
+
+    <div class="principles">
+      <div class="principle">
+        <span class="principle__n">01</span>
+        <h3>Space is what is left out</h3>
+        <p>A sky reads as vast because there is little in front of it. Every star, tint and blur is something taken away.</p>
+      </div>
+      <div class="principle">
+        <span class="principle__n">02</span>
+        <h3>One star field</h3>
+        <p>The photograph already has stars, diffraction spikes and dust. A second, CSS-drawn field makes both look fake.</p>
+      </div>
+      <div class="principle">
+        <span class="principle__n">03</span>
+        <h3>No text over the sky</h3>
+        <p>If type needs a heavier scrim to stay readable, the photograph is the background, not the subject.</p>
+      </div>
+      <div class="principle">
+        <span class="principle__n">04</span>
+        <h3>Opaque where you read</h3>
+        <p>Glass belongs on small, temporary surfaces. A page you read for a minute should not sit behind frosted acrylic.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="jump" aria-label="Directions">
+  <div class="wrap">
+    <div class="jump__inner">
+      <a href="#now"><span class="key key--now">Now</span>As shipped</a>
+      <a href="#matte"><span class="key">A</span>Matte</a>
+      <a href="#observatory"><span class="key">B</span>Observatory</a>
+      <a href="#quiet"><span class="key">C</span>Quiet side</a>
+      <a href="#compare"><span class="key">&#8597;</span>Compare</a>
+      <span class="spacer"></span>
+      <a class="back" href="#top">Back to top</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ── Now ─────────────────────────────────────────────────── -->
+  <section class="direction" id="now">
+    <div class="wrap">
+      <div class="direction__head">
+        <div class="direction__id">
+          <span class="stamp stamp--now">Now</span>
+          <div>
+            <p class="kicker kicker--muted">Starting point</p>
+            <h2>As shipped</h2>
+            <p class="direction__tag">
+              Full-bleed photograph, four dimming layers, fake stars, glass on
+              every surface. The image is doing three jobs at once — atmosphere,
+              texture, contrast — and none of them reads.
+            </p>
+          </div>
+        </div>
+        <div class="facts">
+          <div class="fact"><span>Sky visible</span><strong>24 px gutter</strong></div>
+          <div class="fact"><span>Photo left</span><strong>~20%</strong></div>
+          <div class="fact"><span>Star fields</span><strong>3</strong></div>
+          <div class="fact"><span>Panes</span><strong>All glass</strong></div>
+        </div>
+      </div>
+
+      <div class="frame-scroll">
+        <div class="frame">
+          <div class="frame__bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="frame__url">kmanu.github.io/about</span>
+            <span class="frame__tag">Current</span>
+          </div>
+          <div class="viewport">
+            <p class="sr-only">
+              Mockup of the current About page: a near-black background with faint
+              stars, a translucent glass sidebar and glass content panes. The photo
+              is almost invisible.
+            </p>
+            <div class="mock mock--now" aria-hidden="true">
+              <div class="now-bg">
+                <img src="media/cathead.webp" alt="">
+                <div class="now-scrim"></div>
+                <div class="now-stars"></div>
+              </div>
+
+              <aside class="s-side now-side">
+                <p class="s-logo">Hi.</p>
+                <p class="s-name">I'm Kwabena Manu.</p>
+                <p class="s-tag">This is my website.</p>
+                <hr class="s-div">
+                <div class="s-nav">
+                  <span class="s-link on">About</span>
+                  <span class="s-link">Portfolio</span>
+                </div>
+                <hr class="s-div">
+                <div class="s-nav">
+                  <span class="s-link">LinkedIn<span class="arr">&#8599;</span></span>
+                  <span class="s-link">GitHub<span class="arr">&#8599;</span></span>
+                </div>
+                <div class="s-foot">&#128406;&#127999;</div>
+              </aside>
+
+              <div class="now-right">
+                <header class="now-top">
+                  <span class="burger"><i></i><i></i><i></i></span>
+                </header>
+                <div class="now-main">
+                  <div class="now-page">
+                    <p class="now-eyebrow">About</p>
+                    <h1>Hi, I'm Kwabena</h1>
+                    <p class="now-lede">
+                      Full-stack software engineer with ten years of building and
+                      shipping web and mobile products across the stack.
+                    </p>
+
+                    <section class="now-pane">
+                      <h2>A bit about me</h2>
+                      <p>Hi. I'm Kwabena, a software developer and a <s>huge nerd</s> lover of all things technological.</p>
+                      <p>I work mostly across Angular and TypeScript on the front, Node.js and PHP behind it, and the plumbing in between.</p>
+                    </section>
+
+                    <section class="now-pane">
+                      <h2>Tools I reach for</h2>
+                      <p>I go wherever the problem is, but these are the tools I keep coming back to.</p>
+                      <p class="now-label">Languages</p>
+                      <div class="now-chips">
+                        <span class="now-chip">TypeScript</span><span class="now-chip">JavaScript</span><span class="now-chip">PHP</span><span class="now-chip">Python</span><span class="now-chip">Bash</span><span class="now-chip">SQL</span>
+                      </div>
+                      <p class="now-label">Front end</p>
+                      <div class="now-chips">
+                        <span class="now-chip">Angular</span><span class="now-chip">RxJS</span><span class="now-chip">Ionic</span><span class="now-chip">SASS</span><span class="now-chip">Tailwind</span>
+                      </div>
+                    </section>
+
+                    <section class="now-pane">
+                      <h2>Find me</h2>
+                      <div class="now-links">
+                        <span>View my portfolio</span><span>LinkedIn &#8599;</span><span>GitHub &#8599;</span>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="frame-note">
+        <span>Approximation of the shipped CSS at 1,280 × 800.</span>
+        <span>Sources: src/styles.css, src/starfield.css</span>
+      </p>
+
+      <div class="notes">
+        <div class="note">
+          <h3>What is working</h3>
+          <ul>
+            <li>Amber on navy is a strong, specific identity. Keep both.</li>
+            <li>The first-person copy is dry and confident; it does not need decoration.</li>
+            <li>Project accordions and the focused hamburger are good interactions.</li>
+            <li>Focus rings, 44 px targets and reduced motion are already handled.</li>
+          </ul>
+        </div>
+        <div class="note">
+          <h3>What goes wrong</h3>
+          <p>
+            At 1280 the page column is 912 px wide inside a 960 px shell: a 24 px
+            gutter of sky. The photograph is dimmed at bake time, again by a scrim
+            that starts at 0.82 alpha, and a third time by the glass. What is left
+            is mostly black, with a CSS starfield on top. That is the part that
+            reads as a screensaver.
+          </p>
+        </div>
+        <div class="note">
+          <h3>One-hour fix</h3>
+          <p>
+            Delete the three star layers and the daypart tint, lift the photo
+            about 15%, and make the sidebar opaque. It will not be a direction,
+            but it stops the corny read today while a direction gets built.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── A · Matte ───────────────────────────────────────────── -->
+  <section class="direction" id="matte">
+    <div class="wrap">
+      <div class="direction__head">
+        <div class="direction__id">
+          <span class="stamp">A</span>
+          <div>
+            <p class="kicker">Recommended</p>
+            <h2>Matte</h2>
+            <p class="direction__tag">
+              The photograph becomes an object in the dark, not the dark itself.
+              The page turns into one matte sheet with room around it for sky.
+            </p>
+          </div>
+        </div>
+        <div class="facts">
+          <div class="fact"><span>Sky</span><strong>12% each side</strong></div>
+          <div class="fact"><span>Image</span><strong>Matte + plate</strong></div>
+          <div class="fact"><span>Feel</span><strong>Calm, curated</strong></div>
+          <div class="fact"><span>Effort</span><strong>High</strong></div>
+        </div>
+      </div>
+
+      <div class="frame-scroll">
+        <div class="frame">
+          <div class="frame__bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="frame__url">kmanu.github.io/about</span>
+            <span class="frame__tag">Direction A</span>
+          </div>
+          <div class="viewport">
+            <p class="sr-only">
+              Mockup of direction A: a dark page with a starry photograph showing
+              in wide margins around a single opaque content sheet. The sheet holds
+              a framed Lion Nebula photograph with a caption, then bio and tool rows.
+            </p>
+            <div class="mock mock--matte" aria-hidden="true">
+              <div class="m-ambient"><img src="media/relic.webp" alt=""></div>
+
+              <header class="m-top">
+                <span class="m-word">Kwabena Manu</span>
+                <div class="m-nav">
+                  <span class="on">About</span>
+                  <span>Portfolio</span>
+                </div>
+                <div class="m-links">
+                  <span>LinkedIn <span class="m-arrow">&#8599;</span></span>
+                  <span>GitHub <span class="m-arrow">&#8599;</span></span>
+                </div>
+              </header>
+
+              <div class="m-stage">
+                <article class="m-sheet m-sheet--matte">
+                  <p class="m-eyebrow">About</p>
+                  <h1>Hi, I'm Kwabena</h1>
+                  <p class="m-lede">
+                    Full-stack software engineer with ten years of building and
+                    shipping web and mobile products across the stack.
+                  </p>
+
+                  <figure class="m-fig">
+                    <img src="media/lion.webp" alt="The Lion Nebula: a ring of violet gas around a bright pink core">
+                    <figcaption class="m-cap">
+                      <span>Lion Nebula</span>
+                      <em>NASA, ESA, CSA, STScI</em>
+                    </figcaption>
+                  </figure>
+
+                  <section class="m-sec">
+                    <h2>A bit about me</h2>
+                    <p>
+                      I work mostly across Angular and TypeScript on the front,
+                      Node.js and PHP behind it, and the plumbing in between —
+                      integrations, security hardening and the release automation
+                      that makes shipping boring. I have a bachelor's degree in
+                      Computer Engineering from the University of Ghana.
+                    </p>
+                  </section>
+
+                  <section class="m-sec">
+                    <h2>Tools I reach for</h2>
+                    <dl class="m-rows">
+                      <div class="m-row">
+                        <dt>Languages</dt>
+                        <dd>TypeScript, JavaScript, PHP, Python, Bash, SQL</dd>
+                      </div>
+                      <div class="m-row">
+                        <dt>Front end</dt>
+                        <dd>Angular, RxJS, Ionic, SASS, Tailwind</dd>
+                      </div>
+                      <div class="m-row">
+                        <dt>Platform</dt>
+                        <dd>Docker, AWS, Linux, Jenkins, SSO &amp; OAuth</dd>
+                      </div>
+                    </dl>
+                  </section>
+
+                  <section class="m-sec">
+                    <h2>Find me</h2>
+                    <div class="m-inline">
+                      <span>View my portfolio</span>
+                      <span>LinkedIn &#8599;</span>
+                      <span>GitHub &#8599;</span>
+                    </div>
+                  </section>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="frame-note">
+        <span>Same type, spacing and amber as the current page.</span>
+        <span>Photo: Lion Nebula, from the existing gallery</span>
+      </p>
+
+      <div class="notes">
+        <div class="note">
+          <h3>What changes</h3>
+          <ul>
+            <li>The sidebar leaves the desktop layout. A 56 px top bar carries the wordmark, About/Portfolio and the two profile links.</li>
+            <li>Content is one 960 px sheet inside a 1,180 px shell — 100–160 px of photograph on each side.</li>
+            <li>All panes become one surface: <strong>#0d1117</strong>, hairline dividers, no blur, no chips.</li>
+            <li>One captioned 16:9 plate per page; the backdrop is graded once and never tinted.</li>
+            <li>CSS star layers and the daypart tint are deleted.</li>
+          </ul>
+        </div>
+        <div class="note">
+          <h3>Why it works</h3>
+          <p>
+            Space is the margin. The sky is visible because the content stops,
+            not because it is layered behind it. The caption also changes the
+            image's job: from atmosphere to subject — which is what makes a space
+            photograph feel inspiring rather than generic. Carbon's four-layer
+            model and Acrylic's "opaque for large surfaces" guidance point the
+            same way.
+          </p>
+        </div>
+        <div class="note">
+          <h3>Watch out for</h3>
+          <p>
+            This is the biggest layout change. Navigation moves to the top bar on
+            every page, and the pool needs a focal-point pass for 16:9 and mobile.
+            Keep the plate to one per page or it becomes the new decoration.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── B · Observatory ─────────────────────────────────────── -->
+  <section class="direction" id="observatory">
+    <div class="wrap">
+      <div class="direction__head">
+        <div class="direction__id">
+          <span class="stamp">B</span>
+          <div>
+            <p class="kicker">More drama</p>
+            <h2>Observatory</h2>
+            <p class="direction__tag">
+              A full-bleed window at the top of the page and the reading surface
+              below it. The photograph gets one uninterrupted moment instead of a
+              permanent haze.
+            </p>
+          </div>
+        </div>
+        <div class="facts">
+          <div class="fact"><span>Sky</span><strong>35–40% hero</strong></div>
+          <div class="fact"><span>Image</span><strong>Full-bleed hero</strong></div>
+          <div class="fact"><span>Feel</span><strong>Cinematic</strong></div>
+          <div class="fact"><span>Effort</span><strong>Medium</strong></div>
+        </div>
+      </div>
+
+      <div class="frame-scroll">
+        <div class="frame">
+          <div class="frame__bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="frame__url">kmanu.github.io/about</span>
+            <span class="frame__tag">Direction B</span>
+          </div>
+          <div class="viewport">
+            <p class="sr-only">
+              Mockup of direction B: a full-width nebula photograph fills the top
+              third of the page, with a small caption pill, and an opaque content
+              sheet overlaps its lower edge.
+            </p>
+            <div class="mock mock--obs" aria-hidden="true">
+              <header class="m-top">
+                <span class="m-word">Kwabena Manu</span>
+                <div class="m-nav">
+                  <span class="on">About</span>
+                  <span>Portfolio</span>
+                </div>
+                <div class="m-links">
+                  <span>LinkedIn <span class="m-arrow">&#8599;</span></span>
+                  <span>GitHub <span class="m-arrow">&#8599;</span></span>
+                </div>
+              </header>
+
+              <div class="m-hero">
+                <img src="media/panorama.webp" alt="">
+                <div class="m-hero__cap">
+                  <span>Dynamic Panorama of Star Formation</span>
+                  <em>NASA, ESA, CSA, STScI</em>
+                </div>
+              </div>
+
+              <article class="m-sheet m-sheet--obs">
+                <p class="m-eyebrow">About</p>
+                <h1>Hi, I'm Kwabena</h1>
+                <p class="m-lede">
+                  Full-stack software engineer with ten years of building and
+                  shipping web and mobile products across the stack.
+                </p>
+
+                <section class="m-sec">
+                  <h2>A bit about me</h2>
+                  <p>
+                    I work mostly across Angular and TypeScript on the front,
+                    Node.js and PHP behind it, and the plumbing in between —
+                    integrations, security hardening and the release automation
+                    that makes shipping boring.
+                  </p>
+                  <p>
+                    I have a bachelor's degree in Computer Engineering from the
+                    University of Ghana, and a soft spot for telescopes.
+                  </p>
+                </section>
+
+                <section class="m-sec">
+                  <h2>Tools I reach for</h2>
+                  <dl class="m-rows">
+                    <div class="m-row">
+                      <dt>Languages</dt>
+                      <dd>TypeScript, JavaScript, PHP, Python, Bash, SQL</dd>
+                    </div>
+                    <div class="m-row">
+                      <dt>Front end</dt>
+                      <dd>Angular, RxJS, Ionic, SASS, Tailwind</dd>
+                    </div>
+                    <div class="m-row">
+                      <dt>Platform</dt>
+                      <dd>Docker, AWS, Linux, Jenkins, SSO &amp; OAuth</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="m-sec">
+                  <h2>Find me</h2>
+                  <div class="m-inline">
+                    <span>View my portfolio</span>
+                    <span>LinkedIn &#8599;</span>
+                    <span>GitHub &#8599;</span>
+                  </div>
+                </section>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="frame-note">
+        <span>Hero at 35–40% of the viewport; no text on the image.</span>
+        <span>Photo: Dynamic Panorama of Star Formation</span>
+      </p>
+
+      <div class="notes">
+        <div class="note">
+          <h3>What changes</h3>
+          <ul>
+            <li>The top 35–40% of About is one uncropped photograph, with a solid caption pill rather than bare type over the sky.</li>
+            <li>The content sheet begins under the hero and overlaps it by 24–40 px.</li>
+            <li>Below the sheet, the same opaque tonal system as A.</li>
+            <li>The photo pool is curated to two or three frames, each with a wide and tall hero crop.</li>
+          </ul>
+        </div>
+        <div class="note">
+          <h3>Why it works</h3>
+          <p>
+            Figure and ground become explicit: the image is figure, the sheet is
+            ground. It gives one frame the scale the photograph deserves, then
+            gets out of the way. Of the three, this is the one that feels like
+            opening a book on a space programme.
+          </p>
+        </div>
+        <div class="note">
+          <h3>Watch out for</h3>
+          <p>
+            The least calm option, and the most dependent on art direction. A
+            bright hero — Cat's Head, Cosmic Ghost — will overpower the amber, so
+            the current random pick cannot survive. Mobile needs its own crop, and
+            the caption must stay on its solid pill, not float as bare type.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── C · Quiet side ──────────────────────────────────────── -->
+  <section class="direction" id="quiet">
+    <div class="wrap">
+      <div class="direction__head">
+        <div class="direction__id">
+          <span class="stamp">C</span>
+          <div>
+            <p class="kicker">Smallest change</p>
+            <h2>Quiet side</h2>
+            <p class="direction__tag">
+              Keep the sidebar and the panes. Remove the glass and the stars, and
+              let the sky show in the margins and one framed plate.
+            </p>
+          </div>
+        </div>
+        <div class="facts">
+          <div class="fact"><span>Sky</span><strong>~90 px gutters</strong></div>
+          <div class="fact"><span>Image</span><strong>Plate in a pane</strong></div>
+          <div class="fact"><span>Feel</span><strong>Familiar</strong></div>
+          <div class="fact"><span>Effort</span><strong>Low</strong></div>
+        </div>
+      </div>
+
+      <div class="frame-scroll">
+        <div class="frame">
+          <div class="frame__bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="frame__url">kmanu.github.io/about</span>
+            <span class="frame__tag">Direction C</span>
+          </div>
+          <div class="viewport">
+            <p class="sr-only">
+              Mockup of direction C: the current sidebar layout, but the sidebar
+              and cards are opaque, the stars are gone, and the nebula photograph
+              shows in wide margins and one framed plate.
+            </p>
+            <div class="mock mock--quiet" aria-hidden="true">
+              <div class="m-ambient"><img src="media/cosmic-ghost.webp" alt=""></div>
+
+              <aside class="s-side q-side">
+                <p class="s-logo">Hi.</p>
+                <p class="s-name">I'm Kwabena Manu.</p>
+                <p class="s-tag">This is my website.</p>
+                <hr class="s-div">
+                <div class="s-nav">
+                  <span class="s-link on">About</span>
+                  <span class="s-link">Portfolio</span>
+                </div>
+                <hr class="s-div">
+                <div class="s-nav">
+                  <span class="s-link">LinkedIn<span class="arr">&#8599;</span></span>
+                  <span class="s-link">GitHub<span class="arr">&#8599;</span></span>
+                </div>
+                <div class="s-foot">&#128406;&#127999;</div>
+              </aside>
+
+              <div class="q-right">
+                <header class="q-toolbar">
+                  <span class="burger"><i></i><i></i><i></i></span>
+                </header>
+                <div class="q-main">
+                  <div class="q-col">
+                    <section class="q-card">
+                      <p class="m-eyebrow">About</p>
+                      <h1>Hi, I'm Kwabena</h1>
+                      <p class="m-lede">
+                        Full-stack software engineer with ten years of building and
+                        shipping web and mobile products across the stack.
+                      </p>
+                      <figure class="m-fig">
+                        <img src="media/lion.webp" alt="The Lion Nebula: a ring of violet gas around a bright pink core">
+                        <figcaption class="m-cap">
+                          <span>Lion Nebula</span>
+                          <em>NASA, ESA, CSA, STScI</em>
+                        </figcaption>
+                      </figure>
+                      <p class="q-sub">A bit about me</p>
+                      <p>
+                        I work mostly across Angular and TypeScript on the front,
+                        Node.js and PHP behind it, and the plumbing in between —
+                        integrations, security hardening and release automation.
+                      </p>
+                    </section>
+
+                    <section class="q-card">
+                      <h2 class="q-title">Tools I reach for</h2>
+                      <dl class="m-rows">
+                        <div class="m-row">
+                          <dt>Languages</dt>
+                          <dd>TypeScript, JavaScript, PHP, Python, Bash, SQL</dd>
+                        </div>
+                        <div class="m-row">
+                          <dt>Front end</dt>
+                          <dd>Angular, RxJS, Ionic, SASS, Tailwind</dd>
+                        </div>
+                        <div class="m-row">
+                          <dt>Platform</dt>
+                          <dd>Docker, AWS, Linux, Jenkins, SSO &amp; OAuth</dd>
+                        </div>
+                      </dl>
+                    </section>
+
+                    <section class="q-card">
+                      <h2 class="q-title">Find me</h2>
+                      <div class="m-inline">
+                        <span>View my portfolio</span>
+                        <span>LinkedIn &#8599;</span>
+                        <span>GitHub &#8599;</span>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="frame-note">
+        <span>Every route, breakpoint and drawer stays as it is.</span>
+        <span>Photo: Cosmic Ghost in the Carina Nebula</span>
+      </p>
+
+      <div class="notes">
+        <div class="note">
+          <h3>What changes</h3>
+          <ul>
+            <li>Layout, sidebar, panes and type stay exactly where they are.</li>
+            <li>Sidebar and panes become opaque: <strong>#0b1018</strong> and <strong>#10161f</strong>, hairline borders, no blur or sheen.</li>
+            <li>CSS stars and the daypart tint are removed.</li>
+            <li>The content column narrows to ~760 px, opening a ~90 px gutter of sky on each side.</li>
+            <li>One framed 16:9 plate above the bio, with a caption.</li>
+          </ul>
+        </div>
+        <div class="note">
+          <h3>Why it works</h3>
+          <p>
+            It fixes the two synthetic tells — fake stars and glass-on-photo —
+            without moving a wall. Acrylic's guidance is explicit that translucent
+            material is wrong for large, sectioning surfaces; opaque tonal steps
+            are the documented alternative. Every route and breakpoint you already
+            tested keeps working.
+          </p>
+        </div>
+        <div class="note">
+          <h3>Watch out for</h3>
+          <p>
+            The sky is still a frame around the content, so the "vast" feeling is
+            bounded. At 1280 the sidebar still takes a quarter of the shell. Treat
+            it as a one-week improvement, not the end state.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Compare ─────────────────────────────────────────────── -->
+  <section class="compare" id="compare">
+    <div class="wrap">
+      <div class="compare__head">
+        <h2>The trade-off, in one table</h2>
+        <p class="compare__intro">
+          The options differ in where the sky lives and how much of the current
+          shell has to move. Scores are judgement calls to make the trade-off
+          scannable, not measurements.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Comparison of the current design and three directions</caption>
+          <thead>
+            <tr>
+              <th scope="col"> </th>
+              <th scope="col">Now</th>
+              <th scope="col" class="rec">A · Matte</th>
+              <th scope="col">B · Observatory</th>
+              <th scope="col">C · Quiet side</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Sky area</th>
+              <td>24 px gutter</td>
+              <td class="rec">12% each side + plate</td>
+              <td>35–40% hero</td>
+              <td>~90 px gutters + plate</td>
+            </tr>
+            <tr>
+              <th scope="row">Photo's job</th>
+              <td>Wallpaper</td>
+              <td class="rec">Subject, framed</td>
+              <td>Opening shot</td>
+              <td>Framed print</td>
+            </tr>
+            <tr>
+              <th scope="row">Calm</th>
+              <td>1 / 5</td>
+              <td class="rec">5 / 5</td>
+              <td>3 / 5</td>
+              <td>4 / 5</td>
+            </tr>
+            <tr>
+              <th scope="row">Drama</th>
+              <td>2 / 5</td>
+              <td class="rec">3 / 5</td>
+              <td>5 / 5</td>
+              <td>2 / 5</td>
+            </tr>
+            <tr>
+              <th scope="row">Layout change</th>
+              <td>—</td>
+              <td class="rec">Remove sidebar</td>
+              <td>New page header</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <th scope="row">Build effort</th>
+              <td>—</td>
+              <td class="rec">High</td>
+              <td>Medium</td>
+              <td>Low</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">A · Matte is highlighted because it is the recommendation, not because it wins every row.</p>
+
+      <div class="verdict">
+        <div>
+          <span class="verdict__label">The pick</span>
+          <h3>A · Matte</h3>
+        </div>
+        <div>
+          <p>
+            It is the only option where the sky is doing one job. It gives the
+            photograph a subject role, keeps the copy at a comfortable measure,
+            and removes the two things that make the current page feel synthetic:
+            the CSS stars and the glass over a photograph.
+          </p>
+          <p>
+            The cost is real: the persistent sidebar goes away on desktop, and
+            that changes how every page is navigated. If that is too much for this
+            round, C is a safe interim step, and most of the surface tokens carry
+            over to A later.
+          </p>
+        </div>
+      </div>
+
+      <div class="decide">
+        <div class="decide__card">
+          <p class="kicker">Choose A if</p>
+          <h3>You want calm and curated</h3>
+          <p>You are ready to move navigation into the top bar and let the photograph be the only ornament on the page.</p>
+        </div>
+        <div class="decide__card">
+          <p class="kicker">Choose B if</p>
+          <h3>The first screen has to sell</h3>
+          <p>You will curate the photo pool down to two or three frames and accept that the hero sets the mood of every visit.</p>
+        </div>
+        <div class="decide__card">
+          <p class="kicker">Choose C if</p>
+          <h3>You want it fixed this week</h3>
+          <p>You want the current shell to stop reading as a screensaver without moving any walls, and you are happy to revisit later.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <div class="sources">
+    <div>
+      <h3>Principles used</h3>
+      <p>
+        This is a design argument, not a compliance audit. Where the guidance
+        conflicts — Material likes elevation, Carbon likes flat tonal steps —
+        these options choose flat steps, because the content is a reading surface,
+        not app chrome.
+      </p>
+      <p>
+        The motion point is a principle, not a conformance claim: a decorative
+        starfield is not "moving information" under WCAG, but a background that
+        runs without a pause is the same kind of distraction.
+      </p>
+    </div>
+    <div>
+      <h3>References</h3>
+      <ul>
+        <li><a href="https://carbondesignsystem.com/building-blocks/foundations/color/guidelines" target="_blank" rel="noopener">IBM Carbon — colour layers and themes</a></li>
+        <li><a href="https://github.com/material-components/material-components-android/blob/master/docs/theming/Dark.md" target="_blank" rel="noopener">Material — dark theme elevation</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/windows/apps/design/style/acrylic" target="_blank" rel="noopener">Microsoft — Acrylic usage guidance</a></li>
+        <li><a href="https://calmtech.com/" target="_blank" rel="noopener">Calm Technology — principles</a></li>
+        <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide" target="_blank" rel="noopener">WCAG 2.2 — Pause, Stop, Hide</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot-note">
+    <span>Mockups are hand-built HTML/CSS, not screenshots. Open Sans and Quicksand, as on the site.</span>
+    <span>Prepared for Kwabena Manu · December 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

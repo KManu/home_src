@@ -1,25 +1,124 @@
-<div id='stars'></div>
-<div id='stars2'></div>
-<div id='stars3'></div>
-<div id="main-content">
-  <mat-sidenav-container fxFlex fxFlexAlign="center">
+<a class="skip-link" href="#main" (click)="skipToContent($event)">
+  Skip to content
+</a>
 
-    <mat-sidenav class="transluscentBack" #snav [mode]="mobileQuery.matches ? 'over' : 'side'"
-      [fixedInViewport]="mobileQuery.matches" [ngStyle]="{'width': '66vw'}" [ngStyle.gt-xs]="{'width': '30vw'}" opened>
-      <app-menu></app-menu>
-    </mat-sidenav>
+<div class="frame" #frame>
+  <div class="field-layer" aria-hidden="true">
+    <canvas id="field" #field class="petrol-canvas" aria-hidden="true"></canvas>
+  </div>
 
-    <mat-sidenav-content>
+  <aside class="rail" aria-label="Dossier index">
+    <a class="rail__brand" routerLink="/about" aria-label="Kwabena Manu, home">
+      <span class="rail__mark" aria-hidden="true">KM</span>
+      <span class="rail__file">Portfolio</span>
+    </a>
+    <p class="rail__role">{{ site.role }}</p>
 
-      <div fxLayout="row" fxLayoutAlign="start center" >
-        
-        <button aria-label="Menu toggle button"  (click)="snav.toggle()" id="menuButton" mat-button>
-          <span class="pl2" fxHide={{snav.opened}}>Menu</span>
-          <mat-icon> {{snav.opened === true ? "chevron_left" : "chevron_right"}}  </mat-icon>
-        </button>
+    <nav class="rail__nav" aria-label="Pages">
+      @for (item of navItems; track item.path) {
+        <a
+          class="rail__item"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+        >
+          <span class="rail__num">{{ item.number }}</span>
+          <span class="rail__label">{{ item.label }}</span>
+          <span class="rail__arrow" aria-hidden="true">&#8594;</span>
+        </a>
+      }
+    </nav>
+
+  </aside>
+
+  <div class="stage">
+    <div class="mbar">
+      <a class="mbar__brand" routerLink="/about" aria-label="Kwabena Manu, home">
+        <span class="mbar__mark" aria-hidden="true">KM</span>
+        <span class="mbar__file">Portfolio</span>
+      </a>
+      <button
+        #menuToggle
+        id="menuToggle"
+        class="mbar__toggle"
+        type="button"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mnav"
+      >
+        <span>{{ menuOpen() ? 'Close' : 'Index' }}</span>
+        <span class="mbar__icon" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <nav id="mnav" class="mnav" [hidden]="!menuOpen()" aria-label="Pages">
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >
+          <span class="mnav__num">{{ item.number }}</span>
+          <span class="mnav__label">{{ item.label }}</span>
+          <span class="mnav__arrow" aria-hidden="true">&#8594;</span>
+        </a>
+      }
+      <p class="mnav__meta">{{ site.name }} &mdash; {{ site.role }}</p>
+    </nav>
+
+    <main id="main" #pane tabindex="-1">
+      <span #sweep class="scanline" aria-hidden="true"></span>
+
+      <div class="view" #view>
+        <header class="view-top">
+          <div class="view-head">
+            <span class="micro">{{ chrome().number }} / {{ chrome().label }}</span>
+            <span class="view-head__meta">{{ chrome().meta }}</span>
+          </div>
+          <h1 #title class="dossier-h1">{{ chrome().heading }}</h1>
+        </header>
+
+        <div class="view-body" #pageBody>
+          <router-outlet />
+        </div>
       </div>
-      <router-outlet></router-outlet>
-    </mat-sidenav-content>
+    </main>
 
-  </mat-sidenav-container>
+    <footer class="foot">
+      <div class="foot__inner">
+        <p class="foot__brand">
+          {{ site.name }}<span>{{ site.role }}</span>
+        </p>
+        <nav class="foot__links" aria-label="Elsewhere">
+          <a [href]="emailHref">Email</a>
+          <a
+            [href]="site.links.linkedin"
+            target="_blank"
+            rel="noopener noreferrer"
+            >LinkedIn</a
+          >
+          <a [href]="site.links.github" target="_blank" rel="noopener noreferrer"
+            >GitHub</a
+          >
+        </nav>
+        <div class="foot__meta">
+          <p class="foot__note">This is my website.</p>
+          @if (showMotionControl()) {
+            <button
+              class="foot__motion"
+              type="button"
+              [class.is-paused]="backgroundPaused()"
+              (click)="toggleBackground()"
+            >
+              <span class="foot__motion-mark" aria-hidden="true"></span>
+              <span>{{
+                backgroundPaused() ? 'Resume background' : 'Pause background'
+              }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </footer>
+  </div>
 </div>

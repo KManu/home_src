@@ -1,28 +1,68 @@
-# This is a basic workflow to help you get started with Actions
-
-name: CI
+# Build the Angular site on every push to `release`, then publish the
+# production bundle to the KManu/KManu.github.io repository (which serves
+# https://kmanu.github.io). Pull requests against `release` are build-checked
+# only — they never push to the deploy repository.
+name: Build and deploy to GitHub Pages
 
 on:
   push:
-    branches: [ release ]
+    branches: [release]
   pull_request:
-    branches: [ release ]
+    branches: [release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: pandoc/latex
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v2
-      - name: Pushes to another repository
-        id: push_directory
-        uses: cpina/github-action-push-to-another-repository@main
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build -- --configuration production
+
+      # GitHub Pages serves 404.html for unknown paths. Serving a copy of the
+      # app shell lets Angular Router handle direct links such as /about.
+      - name: Add SPA fallback for GitHub Pages
+        run: cp dist/home/browser/index.html dist/home/browser/404.html
+
+      # The application builder emits the deployable site into
+      # dist/home/browser (with dist/home for server-side assets), so the
+      # artifact and deploy steps use dist/home/browser, not dist/home.
+      - name: Upload production build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: production-build
+          path: dist/home/browser
+          if-no-files-found: error
+
+      - name: Push dist/home/browser to KManu.github.io
+        if: github.event_name == 'push'
+        uses: cpina/github-action-push-to-another-repository@55306faa4ed53b815ae49e564af8cfb359d32ae2 # v1.7.3
         env:
           API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
         with:
-          source-directory: dist/home/
-          destination-github-username: 'KManu'
-          destination-repository-name: 'KManu.github.io'
+          source-directory: dist/home/browser/
+          destination-github-username: KManu
+          destination-repository-name: KManu.github.io
           user-email: kobbykmanu7@gmail.com
-          commit-message: See ORIGIN_COMMIT from $GITHUB_REF
+          commit-message: "Deploy ${{ github.sha }} from ${{ github.ref_name }}"
           target-branch: master

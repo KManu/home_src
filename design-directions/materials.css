@@ -1,0 +1,919 @@
+/*
+ * Part III — material studies.
+ * Three surfaces for the same content: one smoked-glass pane, a flat enamel
+ * sign, a brushed-metal faceplate. No photographs. Shared deck styles live in
+ * directions.css; the family-nav lives in no-sky.css.
+ */
+
+/* ── G · Vitrine — one smoked pane over a colour field ───────── */
+
+.mock--vitrine {
+  background: #061417;
+  color: #f1fbf8;
+}
+
+.vt-field {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 95% at 16% 0%, #144b45 0%, #0a2a2b 42%, #061417 100%);
+}
+
+.vt-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2.4em);
+}
+
+.vt-orb--warm {
+  top: 2%;
+  right: 4%;
+  width: 33em;
+  height: 33em;
+  background: radial-gradient(circle, rgba(255, 128, 96, 0.55), rgba(255, 128, 96, 0) 68%);
+}
+
+.vt-orb--mint {
+  bottom: 0;
+  left: 2%;
+  width: 27em;
+  height: 27em;
+  background: radial-gradient(circle, rgba(86, 240, 202, 0.38), rgba(86, 240, 202, 0) 70%);
+}
+
+.vt-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: 4.6em;
+  padding: 0 2.8em;
+  border-bottom: 1px solid rgba(214, 255, 246, 0.14);
+  font-size: 0.62em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.vt-mark {
+  color: #f1fbf8;
+  font-weight: 600;
+}
+
+.vt-mid {
+  margin-left: 1.6em;
+  color: rgba(214, 255, 246, 0.55);
+}
+
+.vt-nav {
+  display: flex;
+  gap: 1.9em;
+  margin-left: auto;
+  color: rgba(214, 255, 246, 0.7);
+}
+
+.vt-nav b {
+  padding-bottom: 0.28em;
+  border-bottom: 1px solid #9ef0d2;
+  color: #f1fbf8;
+  font-weight: 500;
+}
+
+.vt-pane {
+  position: relative;
+  z-index: 2;
+  width: 76%;
+  margin: 3.4em auto 0;
+  padding: 2.8em 3.1em 2.2em;
+  border: 1px solid rgba(214, 255, 246, 0.24);
+  border-radius: 1.6em;
+  background: linear-gradient(
+    135deg,
+    rgba(12, 52, 49, 0.76),
+    rgba(5, 22, 26, 0.68) 58%,
+    rgba(9, 40, 39, 0.74)
+  );
+  box-shadow:
+    0 3em 6em rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(1.6em) saturate(1.45);
+  -webkit-backdrop-filter: blur(1.6em) saturate(1.45);
+  overflow: visible;
+}
+
+.vt-pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.13), transparent 30%);
+  pointer-events: none;
+}
+
+.vt-lens {
+  position: absolute;
+  top: -2.3em;
+  right: -2.4em;
+  display: grid;
+  width: 8.2em;
+  height: 8.2em;
+  place-items: center;
+  border: 1px solid rgba(220, 255, 248, 0.4);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1.4em 3em rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(2em) saturate(1.6);
+  -webkit-backdrop-filter: blur(2em) saturate(1.6);
+  color: #d8fff4;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.6em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.vt-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0.55em;
+  border: 1px solid rgba(220, 255, 248, 0.14);
+  border-radius: 50%;
+}
+
+.vt-kicker {
+  margin: 0 0 1.3em;
+  color: #9ef0d2;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.58em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.vt-pane h1 {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 4.7em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.94;
+}
+
+.vt-pane h1 em {
+  color: #9ef0d2;
+  font-style: italic;
+}
+
+.vt-lede {
+  max-width: 32em;
+  margin: 1em 0 0;
+  color: rgba(230, 255, 248, 0.76);
+  font-size: 0.94em;
+  line-height: 1.6;
+}
+
+.vt-cols {
+  display: grid;
+  grid-template-columns: 1.55fr 0.85fr;
+  gap: 2.4em;
+  margin-top: 1.8em;
+  padding-top: 1.4em;
+  border-top: 1px solid rgba(214, 255, 246, 0.16);
+}
+
+.vt-cols h2,
+.vt-tools h2 {
+  margin: 0 0 0.7em;
+  color: rgba(214, 255, 246, 0.5);
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.56em;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.vt-cols p {
+  margin: 0 0 0.7em;
+  color: rgba(224, 252, 245, 0.8);
+  font-size: 0.8em;
+  line-height: 1.7;
+}
+
+.vt-record dl {
+  display: grid;
+  gap: 0.55em;
+  margin: 0;
+}
+
+.vt-record div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid rgba(214, 255, 246, 0.12);
+}
+
+.vt-record dt {
+  color: rgba(214, 255, 246, 0.5);
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.54em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.vt-record dd {
+  margin: 0;
+  color: #e8fff8;
+  font-size: 0.72em;
+  text-align: right;
+}
+
+.vt-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.4em;
+  margin-top: 1.5em;
+  padding-top: 1.1em;
+  border-top: 1px solid rgba(214, 255, 246, 0.16);
+}
+
+.vt-tools h2 {
+  margin-bottom: 0.5em;
+  font-size: 0.52em;
+}
+
+.vt-tools p {
+  margin: 0;
+  color: rgba(224, 252, 245, 0.72);
+  font-size: 0.66em;
+  line-height: 1.55;
+}
+
+.vt-foot {
+  margin: 1.4em 0 0;
+  color: rgba(214, 255, 246, 0.42);
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.56em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.vt-caption {
+  position: absolute;
+  right: 0;
+  bottom: 1.6em;
+  left: 0;
+  z-index: 3;
+  margin: 0;
+  color: rgba(214, 255, 246, 0.45);
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.58em;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ── H · Enamel — flat ink, cream sign, hard shadow ──────────── */
+
+.mock--enamel {
+  background: #6d211f;
+  color: #f2e6cf;
+}
+
+.en-field {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.22) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+  opacity: 0.45;
+}
+
+.en-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 4.4em;
+  padding: 0 2.8em;
+  border-bottom: 1px solid rgba(242, 230, 207, 0.24);
+  font-size: 0.62em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.en-mark {
+  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.7em;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.en-mid {
+  margin-left: 1.4em;
+  color: rgba(242, 230, 207, 0.6);
+}
+
+.en-top nav {
+  display: flex;
+  gap: 1.7em;
+  margin-left: auto;
+  color: rgba(242, 230, 207, 0.72);
+}
+
+.en-top b {
+  padding-bottom: 0.22em;
+  border-bottom: 2px solid #e8b64a;
+  color: #f2e6cf;
+  font-weight: 600;
+}
+
+.en-sign {
+  position: relative;
+  z-index: 2;
+  width: 82%;
+  margin: 2.8em auto 0;
+  padding: 2.2em 2.9em 2em;
+  border: 3px solid #1c1712;
+  background: #f2e6cf;
+  color: #1c1712;
+  box-shadow: 0.9em 0.9em 0 #1d3a63;
+}
+
+.en-sign__head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 0.7em;
+  border-bottom: 2px solid #1c1712;
+  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.62em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.en-sign h1 {
+  margin: 0.7em 0 0.2em;
+  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-size: 4.9em;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+}
+
+.en-sign h1 em {
+  color: #6d211f;
+  font-style: normal;
+}
+
+.en-lede {
+  max-width: 29em;
+  margin: 0;
+  font-size: 0.94em;
+  line-height: 1.55;
+}
+
+.en-cols {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 2.4em;
+  margin-top: 1.4em;
+  padding-top: 1.2em;
+  border-top: 2px solid #1c1712;
+}
+
+.en-cols h2 {
+  margin: 0 0 0.7em;
+  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.58em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.en-cols p {
+  margin: 0 0 0.6em;
+  font-size: 0.78em;
+  line-height: 1.7;
+}
+
+.en-work ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.en-work li {
+  display: grid;
+  grid-template-columns: 2em 1fr auto;
+  gap: 0.6em;
+  padding: 0.55em 0;
+  border-bottom: 1px solid rgba(28, 23, 18, 0.35);
+  font-size: 0.78em;
+}
+
+.en-work b {
+  color: #6d211f;
+  font-weight: 600;
+}
+
+.en-work i {
+  color: #5b5046;
+  font-style: normal;
+}
+
+.en-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  margin-top: 1.2em;
+}
+
+.en-tools span {
+  padding: 0.28em 0.55em;
+  border: 2px solid #1c1712;
+  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.56em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.en-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.3em;
+  padding-top: 0.7em;
+  border-top: 2px solid #1c1712;
+  font-size: 0.58em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.en-caption {
+  position: absolute;
+  right: 0;
+  bottom: 1.5em;
+  left: 0;
+  z-index: 2;
+  margin: 0;
+  color: rgba(242, 230, 207, 0.5);
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.58em;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ── I · Instrument — brushed metal around a dark faceplate ──── */
+
+.mock--instrument {
+  background: #c9ccd0;
+  color: #15181b;
+}
+
+.in-brushed {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 3px),
+    linear-gradient(100deg, #b7babf 0%, #e9eaec 14%, #c6c9cd 30%, #f2f3f4 50%, #b9bcc0 70%, #d8dadd 100%);
+}
+
+.in-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  height: 4.4em;
+  padding: 0 2.8em;
+  border-bottom: 1px solid #8d9297;
+  color: #3a3f44;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.6em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.in-brand {
+  color: #15181b;
+  font-weight: 500;
+}
+
+.in-model {
+  margin-left: auto;
+  color: #4d5359;
+}
+
+.in-status {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  color: #2c3136;
+}
+
+.in-status i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #ffb000;
+  box-shadow: 0 0 0.8em rgba(255, 176, 0, 0.8);
+}
+
+.in-plate {
+  position: relative;
+  z-index: 2;
+  width: 84%;
+  margin: 2.5em auto 0;
+  padding: 2.3em 2.9em 1.9em;
+  border: 1px solid #080a0c;
+  border-radius: 1.2em;
+  background: linear-gradient(160deg, #2d3238, #14171b);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1.6em 3em rgba(0, 0, 0, 0.35);
+  color: #e8ebee;
+}
+
+.in-plate__head {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 0.75em;
+  border-bottom: 1px solid #3a4046;
+  color: #8b9299;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.56em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.screw {
+  position: absolute;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c9ced3, #6d747b 60%, #3f454b);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.screw::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5em;
+  height: 1px;
+  background: #2b3035;
+  transform: translate(-50%, -50%) rotate(-18deg);
+}
+
+.s1 { top: 0.9em; left: 0.9em; }
+.s2 { top: 0.9em; right: 0.9em; }
+.s3 { bottom: 0.9em; left: 0.9em; }
+.s4 { bottom: 0.9em; right: 0.9em; }
+
+.in-id {
+  margin-top: 1.5em;
+}
+
+.in-eyebrow {
+  margin: 0;
+  color: #ffb000;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.56em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.in-id h1 {
+  margin: 0.35em 0 0.15em;
+  color: #f6f8f9;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-size: 4em;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.in-sub {
+  max-width: 30em;
+  margin: 0;
+  color: #b8bec4;
+  font-size: 0.82em;
+  line-height: 1.55;
+}
+
+.in-ticks {
+  height: 1.1em;
+  margin-top: 1.2em;
+  border-top: 1px solid #3a4046;
+  border-bottom: 1px solid #3a4046;
+  background: repeating-linear-gradient(90deg, #7b8289 0 1px, transparent 1px 1.6em);
+  opacity: 0.65;
+}
+
+.in-cols {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 2.4em;
+  margin-top: 1.4em;
+}
+
+.in-cols h2 {
+  margin: 0 0 0.7em;
+  color: #8b9299;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.54em;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.in-cols p {
+  margin: 0;
+  color: #c1c7cd;
+  font-size: 0.76em;
+  line-height: 1.7;
+}
+
+.in-specs dl {
+  margin: 0;
+}
+
+.in-specs div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.4em 0;
+  border-bottom: 1px solid #343a40;
+}
+
+.in-specs dt {
+  color: #7f868d;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.52em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.in-specs dd {
+  margin: 0;
+  color: #d7dbdf;
+  font-size: 0.68em;
+  text-align: right;
+}
+
+.in-rows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.4em;
+  margin-top: 1.4em;
+  padding-top: 1em;
+  border-top: 1px solid #343a40;
+}
+
+.in-rows span {
+  display: block;
+  margin-bottom: 0.45em;
+  color: #7f868d;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.52em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.in-rows p {
+  margin: 0;
+  color: #c9ced3;
+  font-size: 0.66em;
+  line-height: 1.55;
+}
+
+.in-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.3em;
+  padding-top: 0.7em;
+  border-top: 1px solid #343a40;
+  color: #7f868d;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.54em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mock--instrument .in-caption {
+  position: absolute;
+  right: 0;
+  bottom: 1.5em;
+  left: 0;
+  z-index: 2;
+  margin: 0;
+  color: #2f3439;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.62em;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ── Glass anatomy ──────────────────────────────────────────── */
+
+.anatomy {
+  padding-top: 110px;
+}
+
+.anatomy__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 44px;
+  align-items: end;
+}
+
+.anatomy__head h2 {
+  margin: 0;
+  font-size: clamp(30px, 3vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.anatomy__head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.anatomy__grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 44px;
+  margin-top: 36px;
+  align-items: start;
+}
+
+.anatomy__demo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  background: radial-gradient(120% 100% at 18% 0%, #144b45 0%, #0a2a2b 42%, #061417 100%);
+}
+
+.demo-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(28px);
+}
+
+.demo-orb--warm {
+  top: 6%;
+  right: 2%;
+  width: 46%;
+  height: 52%;
+  background: radial-gradient(circle, rgba(255, 128, 96, 0.6), transparent 68%);
+}
+
+.demo-orb--mint {
+  bottom: -8%;
+  left: 0;
+  width: 44%;
+  height: 50%;
+  background: radial-gradient(circle, rgba(86, 240, 202, 0.42), transparent 70%);
+}
+
+.demo-pane {
+  position: absolute;
+  top: 18%;
+  left: 17%;
+  width: 66%;
+  padding: 30px 32px 26px;
+  border: 1px solid rgba(214, 255, 246, 0.28);
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(12, 52, 49, 0.78), rgba(5, 22, 26, 0.7));
+  box-shadow:
+    0 28px 50px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(18px) saturate(1.45);
+  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+}
+
+.demo-pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.14), transparent 34%);
+  pointer-events: none;
+}
+
+.demo-pane p {
+  margin: 0;
+  color: #f1fbf8;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 0.96;
+}
+
+.demo-pane span {
+  display: block;
+  margin-top: 18px;
+  color: rgba(214, 255, 246, 0.5);
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.demo-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 14px 0 0;
+  color: var(--faint);
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.anatomy__rules ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anatomy__rules li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 14px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+
+.anatomy__rules li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.anatomy__rules .n {
+  color: var(--accent);
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.anatomy__rules h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.anatomy__rules p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.anatomy__code {
+  margin: 22px 0 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  border: 1px solid #1e2329;
+  border-radius: 12px;
+  background: #07090a;
+  color: #a9e8d5;
+  font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.anatomy__code .c {
+  color: #5e676d;
+}
+
+@media (max-width: 1080px) {
+  .anatomy__head,
+  .anatomy__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+
+@media (max-width: 760px) {
+  .anatomy {
+    padding-top: 72px;
+  }
+
+  .anatomy__demo {
+    border-radius: 18px;
+  }
+}
