@@ -8,7 +8,8 @@ import {
   afterNextRender,
   computed,
   inject,
-  signal
+  signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   NavigationEnd,
@@ -45,6 +46,7 @@ const MOTION_PREF_KEY = 'dossier.backgroundPaused';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html'
 })
 export class AppComponent implements OnDestroy {

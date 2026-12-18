@@ -5,7 +5,8 @@ import {
   QueryList,
   ViewChildren,
   inject,
-  signal
+  signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { PROJECTS, Project, SITE } from '../content/site-content';
@@ -29,6 +30,7 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 @Component({
   selector: 'app-portfolio',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './portfolio.component.html'
 })
 export class PortfolioComponent {

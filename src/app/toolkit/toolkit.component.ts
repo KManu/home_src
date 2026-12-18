@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { PROJECTS, Project, SITE, TOOLS, ToolGroup } from '../content/site-content';
 
@@ -19,6 +19,7 @@ interface ToolkitRow {
 @Component({
   selector: 'app-toolkit',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './toolkit.component.html'
 })
 export class ToolkitComponent {
