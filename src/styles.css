@@ -694,21 +694,6 @@ a:focus-visible .link-arrow {
   letter-spacing: -0.015em;
 }
 
-.kit-row__used {
-  margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.7;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.kit-row__used span {
-  margin-right: 6px;
-  color: var(--signal);
-}
-
 .kit-row__items {
   font-family: var(--font-mono);
   font-size: 11px;

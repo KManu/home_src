@@ -60,7 +60,7 @@ export const PAGES: Record<PageId, PageChrome> = {
     number: '03',
     label: 'Toolkit',
     heading: 'Tools I reach for',
-    meta: '5 groups'
+    meta: '6 groups'
   },
   contact: {
     number: '04',
@@ -87,9 +87,11 @@ export function pageFromUrl(url: string): PageId {
 export const SITE = {
   name: 'Kwabena Manu',
   role: 'Full-stack software engineer',
+  currentRole: 'Software Engineer II · Akkadian Labs · March 2020–present',
+  earlierWork: 'Mazzuma at CYST',
   email: 'kobbykmanu7@gmail.com',
   summary:
-    'Full-stack software engineer with ten years of building and shipping web and mobile products across the stack.',
+    'Full-stack software engineer with ten years of building and shipping web and mobile products. Currently at Akkadian Labs; earlier work on Mazzuma at CYST.',
   workLead:
     "Products, websites and plugins I've built and maintained, from mobile money apps to unified communications tooling.",
   toolsLead:
@@ -108,23 +110,91 @@ export const EMAIL_HREF = `mailto:${SITE.email}`;
 export const TOOLS: readonly ToolGroup[] = [
   {
     name: 'Languages',
-    items: ['TypeScript', 'JavaScript', 'PHP', 'Python', 'Bash', 'SQL', 'HTML & CSS']
+    items: [
+      'TypeScript',
+      'JavaScript',
+      'PHP',
+      'Python',
+      'SQL',
+      'Bash',
+      'Go',
+      'Java',
+      'HTML & CSS'
+    ]
   },
   {
-    name: 'Front end',
-    items: ['Angular', 'RxJS', 'Ionic', 'SASS', 'Tailwind']
+    name: 'Frontend',
+    items: [
+      'React',
+      'Next.js',
+      'AngularJS',
+      'Angular',
+      'Ionic',
+      'Cordova',
+      'jQuery',
+      'RxJS',
+      'SASS',
+      'Tailwind CSS'
+    ]
   },
   {
-    name: 'Back end & data',
-    items: ['Node.js', 'NestJS', 'Express', 'MySQL', 'MongoDB']
+    name: 'Backend & data',
+    items: [
+      'Node.js',
+      'Express',
+      'NestJS',
+      'FastAPI',
+      'PHP/Kohana',
+      'MySQL',
+      'PostgreSQL',
+      'MongoDB',
+      'Drizzle ORM',
+      'Phinx',
+      'Alembic',
+      'pg-boss'
+    ]
   },
   {
-    name: 'Integrations & APIs',
-    items: ['REST', 'Swagger / OpenAPI', 'Cisco UC', 'Zoom', 'Webex', 'Microsoft 365']
+    name: 'Integrations & identity',
+    items: [
+      'Cisco CUCM',
+      'Webex / Control Hub',
+      'Zoom Phone & Contact Center',
+      'Microsoft 365 / Entra',
+      'REST',
+      'OpenAPI / Swagger',
+      'SAML 2.0',
+      'OIDC',
+      'OAuth',
+      'SCIM 2.0',
+      'LDAP / AD',
+      'RBAC'
+    ]
   },
   {
-    name: 'Platform & security',
-    items: ['Docker', 'AWS', 'Linux', 'Jenkins', 'SSO & OAuth', 'LDAP / AD']
+    name: 'Platform & delivery',
+    items: [
+      'Docker / Compose',
+      'Linux',
+      'AWS',
+      'Jenkins',
+      'Ansible',
+      'nginx',
+      'systemd',
+      'RPM packaging',
+      'Git'
+    ]
+  },
+  {
+    name: 'Testing & practice',
+    items: [
+      'Vitest',
+      'Testing Library',
+      'pytest',
+      'PHPUnit',
+      'Playwright',
+      'AI-assisted development'
+    ]
   }
 ];
 
